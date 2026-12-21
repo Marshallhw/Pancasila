@@ -1,0 +1,1413 @@
+/**
+ * Logika interaktif utama untuk Website Edukasi Pancasila.
+ * Mengelola Bangun Perisai Pancasila (5 tantangan & Kartu Janji Pancasilaku),
+ * progres belajar, pengantar visual, hotspot Garuda, Lima Sila, linimasa, dan kuis.
+ */
+
+(function () {
+  "use strict";
+
+  const DATA = window.PANCASILA_DATA;
+  if (!DATA) return;
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ========================================================================
+     1. STATE & PELACAK PROGRES
+     ======================================================================== */
+  const state = {
+    perisaiUnlocked: new Set(),
+    activeChallengeIdx: 0,
+    sila1SelectedId: null,
+    sila2Linked: new Set(),
+    sila3Planted: new Set(),
+    sila4Heard: new Set(),
+    sila4DecisionId: null,
+    sila5Alloc: {
+      "w-sari": { padi: 0, kapas: 0 },
+      "w-dito": { padi: 0, kapas: 0 },
+      "w-harun": { padi: 0, kapas: 0 }
+    },
+    videoExplored: false,
+    garudaExplored: new Set(["sayap"]),
+    silaExplored: new Set([1]),
+    timelineExplored: new Set(["t1"]),
+    quizCompleted: false,
+    activeGarudaIdx: 0,
+    activeSilaIdx: 0,
+    activeSilaContext: "keluarga",
+    activeTimelineIdx: 0,
+    quizIdx: 0,
+    quizScore: 0,
+    quizAnswered: false
+  };
+
+  const progressEls = {
+    pillBtn: document.getElementById("progressPillBtn"),
+    popover: document.getElementById("progressPopover"),
+    closePopoverBtn: document.getElementById("closePopoverBtn"),
+    percentText: document.getElementById("progressPercent"),
+    ringFill: document.getElementById("progressRingFill"),
+    checklist: document.getElementById("progressChecklist"),
+    perisaiCount: document.getElementById("trackPerisaiCount"),
+    garudaCount: document.getElementById("trackGarudaCount"),
+    silaCount: document.getElementById("trackSilaCount"),
+    timelineCount: document.getElementById("trackTimelineCount")
+  };
+
+  function updateExplorationProgress() {
+    const totalUnits =
+      DATA.perisaiChallenges.challenges.length +
+      1 +
+      DATA.garudaHotspots.length +
+      DATA.sila.length +
+      DATA.timeline.length +
+      1;
+
+    const doneUnits =
+      state.perisaiUnlocked.size +
+      (state.videoExplored ? 1 : 0) +
+      state.garudaExplored.size +
+      state.silaExplored.size +
+      state.timelineExplored.size +
+      (state.quizCompleted ? 1 : 0);
+
+    const pct = Math.round((doneUnits / totalUnits) * 100);
+    const circumference = 94.25;
+    const offset = circumference - (pct / 100) * circumference;
+
+    if (progressEls.percentText) progressEls.percentText.textContent = `${pct}%`;
+    if (progressEls.ringFill) progressEls.ringFill.style.strokeDashoffset = String(offset);
+
+    if (progressEls.perisaiCount) {
+      progressEls.perisaiCount.textContent = `${state.perisaiUnlocked.size}/5`;
+    }
+    if (progressEls.garudaCount) {
+      progressEls.garudaCount.textContent = `${state.garudaExplored.size}/${DATA.garudaHotspots.length}`;
+    }
+    if (progressEls.silaCount) {
+      progressEls.silaCount.textContent = `${state.silaExplored.size}/${DATA.sila.length}`;
+    }
+    if (progressEls.timelineCount) {
+      progressEls.timelineCount.textContent = `${state.timelineExplored.size}/${DATA.timeline.length}`;
+    }
+
+    const markItem = (track, isDone) => {
+      const li = progressEls.checklist?.querySelector(`[data-track="${track}"]`);
+      if (li) li.classList.toggle("completed", isDone);
+    };
+
+    markItem("perisai", state.perisaiUnlocked.size === 5);
+    markItem("video", state.videoExplored);
+    markItem("garuda", state.garudaExplored.size === DATA.garudaHotspots.length);
+    markItem("sila", state.silaExplored.size === DATA.sila.length);
+    markItem("timeline", state.timelineExplored.size === DATA.timeline.length);
+    markItem("quiz", state.quizCompleted);
+  }
+
+  function initProgressPopover() {
+    const { pillBtn, popover, closePopoverBtn } = progressEls;
+    if (!pillBtn || !popover) return;
+
+    const togglePopover = (forceOpen) => {
+      const isOpen = typeof forceOpen === "boolean" ? forceOpen : popover.hidden;
+      popover.hidden = !isOpen;
+      pillBtn.setAttribute("aria-expanded", String(isOpen));
+    };
+
+    pillBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePopover();
+    });
+
+    closePopoverBtn?.addEventListener("click", () => togglePopover(false));
+
+    document.addEventListener("click", (e) => {
+      if (!popover.hidden && !popover.contains(e.target) && !pillBtn.contains(e.target)) {
+        togglePopover(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !popover.hidden) {
+        togglePopover(false);
+        pillBtn.focus();
+      }
+    });
+  }
+
+  /* ========================================================================
+     2. NAVIGASI, MENU SELULER & SCROLL SPY
+     ======================================================================== */
+  function initNavigation() {
+    const menuBtn = document.getElementById("menuToggleBtn");
+    const drawer = document.getElementById("mobileDrawer");
+    const scrollBar = document.getElementById("scrollMeterBar");
+    const navLinks = document.querySelectorAll(".nav-link");
+    const drawerLinks = document.querySelectorAll(".drawer-link");
+    const sections = document.querySelectorAll("main section[id]");
+
+    const setDrawerOpen = (open) => {
+      if (!drawer || !menuBtn) return;
+      drawer.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+      document.body.style.overflow = open ? "hidden" : "";
+    };
+
+    menuBtn?.addEventListener("click", () => {
+      setDrawerOpen(drawer.hidden);
+    });
+
+    drawerLinks.forEach((link) => {
+      link.addEventListener("click", () => setDrawerOpen(false));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawer && !drawer.hidden) {
+        setDrawerOpen(false);
+        menuBtn?.focus();
+      }
+    });
+
+    const onScroll = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      if (scrollBar) scrollBar.style.width = `${pct}%`;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    if ("IntersectionObserver" in window) {
+      const spyObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              navLinks.forEach((a) => a.classList.toggle("active", a.dataset.section === id));
+            }
+          });
+        },
+        { rootMargin: "-30% 0px -60% 0px" }
+      );
+      sections.forEach((sec) => spyObserver.observe(sec));
+    }
+  }
+
+  /* ========================================================================
+     3. PEMUTAR PENGANTAR VISUAL
+     ======================================================================== */
+  function initVideoPlayer() {
+    const frame = document.getElementById("videoFrame");
+    const video = document.getElementById("introVideo");
+    const centerPlay = document.getElementById("videoCenterPlay");
+    const playBtn = document.getElementById("vcPlayBtn");
+    const muteBtn = document.getElementById("vcMuteBtn");
+    const scrubber = document.getElementById("vcScrubber");
+    const timeDisplay = document.getElementById("vcTime");
+    const fsBtn = document.getElementById("vcFullscreenBtn");
+    const fallback = document.getElementById("videoFallback");
+    const retryBtn = document.getElementById("retryVideoBtn");
+    const transcriptBtn = document.getElementById("transcriptToggleBtn");
+    const transcriptBox = document.getElementById("videoTranscript");
+    const sbStage = document.getElementById("storyboardStage");
+    const sbStep = document.getElementById("sbStep");
+    const sbTitle = document.getElementById("sbTitle");
+    const sbDesc = document.getElementById("sbDesc");
+
+    if (!video || !frame) return;
+
+    video.muted = true;
+    const hasVideoSource = Boolean(video.querySelector("source")?.getAttribute("src"));
+
+    const storyboardSlides = [
+      { step: "Bab 1 / 4", title: "PANCASILA", desc: "Lima Sila dalam Kehidupan Sehari-hari" },
+      { step: "Bab 2 / 4", title: "1. Ketuhanan · 2. Kemanusiaan", desc: "3. Persatuan · 4. Kerakyatan · 5. Keadilan Sosial" },
+      { step: "Bab 3 / 4", title: "Bhinneka Tunggal Ika", desc: "Berbeda-beda tetapi tetap satu jua" },
+      { step: "Bab 4 / 4", title: "Mulai dari Sikap Kecil", desc: "Bangun Perisai Pancasila di bagian berikutnya" }
+    ];
+
+    const sbDuration = 16;
+    let sbCurrentTime = 0;
+    let sbPlaying = false;
+    let sbTimer = null;
+    let lastSlideIdx = -1;
+
+    const formatTime = (sec) => {
+      if (!Number.isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, "0")}`;
+    };
+
+    const syncPlayUI = (isPlaying) => {
+      frame.classList.toggle("is-playing", isPlaying);
+      const iconPlay = playBtn?.querySelector(".icon-play");
+      const iconPause = playBtn?.querySelector(".icon-pause");
+      if (iconPlay) iconPlay.hidden = isPlaying;
+      if (iconPause) iconPause.hidden = !isPlaying;
+      playBtn?.setAttribute("aria-label", isPlaying ? "Jeda pengantar" : "Putar pengantar");
+    };
+
+    const renderStoryboardAt = (t) => {
+      sbCurrentTime = Math.max(0, Math.min(sbDuration, t));
+      const pct = (sbCurrentTime / sbDuration) * 100;
+      if (scrubber) scrubber.value = String(pct);
+      if (timeDisplay) timeDisplay.textContent = `${formatTime(sbCurrentTime)} / ${formatTime(sbDuration)}`;
+
+      const slideIdx = Math.min(storyboardSlides.length - 1, Math.floor((sbCurrentTime / sbDuration) * storyboardSlides.length));
+      if (slideIdx !== lastSlideIdx) {
+        lastSlideIdx = slideIdx;
+        const s = storyboardSlides[slideIdx];
+        if (sbStep) sbStep.textContent = s.step;
+        if (sbTitle) sbTitle.textContent = s.title;
+        if (sbDesc) sbDesc.textContent = s.desc;
+      }
+    };
+
+    const stopStoryboard = () => {
+      sbPlaying = false;
+      if (sbTimer) {
+        window.clearInterval(sbTimer);
+        sbTimer = null;
+      }
+      syncPlayUI(false);
+    };
+
+    const startStoryboard = () => {
+      if (sbCurrentTime >= sbDuration) sbCurrentTime = 0;
+      if (sbStage) sbStage.hidden = false;
+      frame.classList.add("has-started");
+      sbPlaying = true;
+      syncPlayUI(true);
+      if (!state.videoExplored) {
+        state.videoExplored = true;
+        updateExplorationProgress();
+      }
+      renderStoryboardAt(sbCurrentTime);
+      sbTimer = window.setInterval(() => {
+        sbCurrentTime += 0.25;
+        if (sbCurrentTime >= sbDuration) {
+          renderStoryboardAt(sbDuration);
+          stopStoryboard();
+        } else {
+          renderStoryboardAt(sbCurrentTime);
+        }
+      }, 250);
+    };
+
+    const syncMuteUI = () => {
+      const muted = video.muted;
+      const iconMuted = muteBtn?.querySelector(".icon-muted");
+      const iconUnmuted = muteBtn?.querySelector(".icon-unmuted");
+      if (iconMuted) iconMuted.hidden = !muted;
+      if (iconUnmuted) iconUnmuted.hidden = muted;
+      muteBtn?.setAttribute("aria-pressed", String(muted));
+      muteBtn?.setAttribute("aria-label", muted ? "Aktifkan suara" : "Matikan suara");
+    };
+
+    const togglePlay = () => {
+      if (!hasVideoSource) {
+        if (sbPlaying) stopStoryboard();
+        else startStoryboard();
+        return;
+      }
+      if (video.paused || video.ended) {
+        video.play().catch(() => startStoryboard());
+      } else {
+        video.pause();
+      }
+    };
+
+    centerPlay?.addEventListener("click", togglePlay);
+    playBtn?.addEventListener("click", togglePlay);
+    video.addEventListener("click", togglePlay);
+    sbStage?.addEventListener("click", togglePlay);
+
+    scrubber?.addEventListener("input", () => {
+      if (!hasVideoSource) {
+        if (sbStage) sbStage.hidden = false;
+        renderStoryboardAt((Number(scrubber.value) / 100) * sbDuration);
+        return;
+      }
+      const dur = video.duration || 16;
+      video.currentTime = (Number(scrubber.value) / 100) * dur;
+    });
+
+    muteBtn?.addEventListener("click", () => {
+      video.muted = !video.muted;
+      syncMuteUI();
+    });
+
+    fsBtn?.addEventListener("click", () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+      } else {
+        frame.requestFullscreen?.();
+      }
+    });
+
+    retryBtn?.addEventListener("click", () => {
+      if (fallback) fallback.hidden = true;
+      if (hasVideoSource) video.load();
+    });
+
+    transcriptBtn?.addEventListener("click", () => {
+      if (!transcriptBox) return;
+      const willOpen = transcriptBox.hidden;
+      transcriptBox.hidden = !willOpen;
+      transcriptBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    syncMuteUI();
+    syncPlayUI(false);
+  }
+
+  /* ========================================================================
+     4. FITUR UTAMA: BANGUN PERISAI PANCASILA & KARTU JANJI PANCASILAKU
+     ======================================================================== */
+  function initPerisaiBuilder() {
+    const challenges = DATA.perisaiChallenges.challenges;
+    const tabsWrap = document.getElementById("challengeTabs");
+    const tagEl = document.getElementById("challengeTag");
+    const stateLabelEl = document.getElementById("challengeStateLabel");
+    const titleEl = document.getElementById("challengeTitle");
+    const promptEl = document.getElementById("challengePrompt");
+    const bodyEl = document.getElementById("challengeBody");
+    const feedbackEl = document.getElementById("challengeFeedback");
+    const feedbackTitleEl = document.getElementById("challengeFeedbackTitle");
+    const feedbackTextEl = document.getElementById("challengeFeedbackText");
+    const prevBtn = document.getElementById("challengePrevBtn");
+    const nextBtn = document.getElementById("challengeNextBtn");
+    const progressTextEl = document.getElementById("perisaiProgressText");
+
+    const promiseSection = document.getElementById("promiseSection");
+    const promiseForm = document.getElementById("promiseForm");
+    const nameInput = document.getElementById("visitorNameInput");
+    const promiseInput = document.getElementById("visitorPromiseInput");
+    const suggestionButtons = document.getElementById("suggestionButtons");
+    const formError = document.getElementById("promiseFormError");
+    const cardWrap = document.getElementById("promiseCardWrap");
+    const pcName = document.getElementById("pcName");
+    const pcPromise = document.getElementById("pcPromise");
+    const pcDate = document.getElementById("pcDate");
+    const editPromiseBtn = document.getElementById("editPromiseBtn");
+    const printPromiseBtn = document.getElementById("printPromiseBtn");
+
+    if (!tabsWrap || !bodyEl) return;
+
+    const showFeedback = (isSuccess, title, text) => {
+      if (!feedbackEl || !feedbackTitleEl || !feedbackTextEl) return;
+      feedbackEl.hidden = false;
+      feedbackEl.classList.toggle("is-success", isSuccess);
+      feedbackEl.classList.toggle("is-retry", !isSuccess);
+      feedbackTitleEl.textContent = title;
+      feedbackTextEl.textContent = text;
+    };
+
+    const hideFeedback = () => {
+      if (!feedbackEl) return;
+      feedbackEl.hidden = true;
+      feedbackEl.classList.remove("is-success", "is-retry");
+    };
+
+    const syncShieldVisuals = () => {
+      const unlockedCount = state.perisaiUnlocked.size;
+      if (progressTextEl) {
+        progressTextEl.textContent = `${unlockedCount} dari 5 lambang terpasang`;
+      }
+
+      challenges.forEach((ch, idx) => {
+        const region = document.getElementById(`shieldRegion${ch.sila}`);
+        if (region) {
+          region.classList.toggle("is-unlocked", state.perisaiUnlocked.has(ch.sila));
+          region.classList.toggle("is-active", idx === state.activeChallengeIdx);
+        }
+      });
+
+      tabsWrap.querySelectorAll(".ch-tab").forEach((tab, idx) => {
+        const silaNum = challenges[idx].sila;
+        const isActive = idx === state.activeChallengeIdx;
+        const isDone = state.perisaiUnlocked.has(silaNum);
+        tab.classList.toggle("active", isActive);
+        tab.classList.toggle("done", isDone);
+        tab.setAttribute("aria-selected", String(isActive));
+      });
+
+      if (unlockedCount === 5 && promiseSection) {
+        promiseSection.hidden = false;
+      }
+      updateExplorationProgress();
+    };
+
+    const completeChallenge = (silaNum, title, message) => {
+      state.perisaiUnlocked.add(silaNum);
+      if (stateLabelEl) {
+        stateLabelEl.textContent = "Lambang terpasang";
+        stateLabelEl.classList.add("is-done");
+      }
+      showFeedback(true, title, message);
+      syncShieldVisuals();
+    };
+
+    /* --- Render per tipe tantangan --- */
+    const renderSila1 = (ch) => {
+      ch.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        if (state.sila1SelectedId === opt.id) {
+          btn.classList.add(opt.isCorrect ? "is-correct" : "is-try-again");
+        }
+        btn.textContent = opt.text;
+        btn.addEventListener("click", () => {
+          state.sila1SelectedId = opt.id;
+          bodyEl.querySelectorAll(".choice-btn").forEach((b) => {
+            b.classList.remove("is-correct", "is-try-again");
+          });
+          if (opt.isCorrect) {
+            btn.classList.add("is-correct");
+            completeChallenge(1, "Bintang terpasang di tengah perisai!", opt.feedback);
+          } else {
+            btn.classList.add("is-try-again");
+            showFeedback(false, "Yuk, pertimbangkan lagi", opt.feedback);
+          }
+        });
+        bodyEl.appendChild(btn);
+      });
+    };
+
+    const renderSila2 = (ch) => {
+      const chainVisual = document.createElement("div");
+      chainVisual.className = "chain-visual";
+      chainVisual.setAttribute("aria-label", `Mata rantai tersambung ${state.sila2Linked.size} dari 3`);
+
+      const updateChainVisual = () => {
+        chainVisual.innerHTML = "";
+        ch.steps.forEach((st, idx) => {
+          const linked = state.sila2Linked.has(st.id);
+          const node = document.createElement("span");
+          node.className = `chain-link-node${linked ? " is-linked" : ""}`;
+          node.textContent = linked ? `Kait ${idx + 1}` : `Putus ${idx + 1}`;
+          chainVisual.appendChild(node);
+
+          if (idx < ch.steps.length - 1) {
+            const conn = document.createElement("span");
+            conn.className = `chain-connector${linked && state.sila2Linked.has(ch.steps[idx + 1].id) ? " is-linked" : ""}`;
+            conn.setAttribute("aria-hidden", "true");
+            chainVisual.appendChild(conn);
+          }
+        });
+      };
+
+      updateChainVisual();
+      bodyEl.appendChild(chainVisual);
+
+      ch.steps.forEach((st) => {
+        const card = document.createElement("div");
+        card.className = "chain-step-card";
+        const p = document.createElement("p");
+        p.textContent = st.situation;
+        card.appendChild(p);
+
+        const actions = document.createElement("div");
+        actions.className = "chain-step-actions";
+
+        st.choices.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          if (state.sila2Linked.has(st.id) && c.isCorrect) {
+            btn.classList.add("is-correct");
+          }
+          btn.textContent = c.text;
+          btn.addEventListener("click", () => {
+            actions.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("is-correct", "is-try-again"));
+            if (c.isCorrect) {
+              btn.classList.add("is-correct");
+              state.sila2Linked.add(st.id);
+              updateChainVisual();
+              if (state.sila2Linked.size === ch.steps.length) {
+                completeChallenge(2, "Rantai tersambung di kanan bawah perisai!", c.feedback);
+              } else {
+                showFeedback(true, `Kaitan bertambah (${state.sila2Linked.size}/3)`, c.feedback);
+              }
+            } else {
+              btn.classList.add("is-try-again");
+              showFeedback(false, "Mari sambungkan rantai dengan kepedulian", c.feedback);
+            }
+          });
+          actions.appendChild(btn);
+        });
+
+        card.appendChild(actions);
+        bodyEl.appendChild(card);
+      });
+    };
+
+    const renderSila3 = (ch) => {
+      const totalNeeded = ch.items.filter((i) => i.isUnifying).length;
+      const dropzone = document.createElement("div");
+      dropzone.className = "roots-dropzone";
+
+      const updateDropzoneText = () => {
+        dropzone.innerHTML = `<strong>Akar Pohon Beringin (${state.sila3Planted.size} / ${totalNeeded} tumbuh)</strong>
+          <span>Seret sikap di bawah ke kotak ini, atau tekan tombol "Satukan ke Akar".</span>`;
+      };
+      updateDropzoneText();
+      bodyEl.appendChild(dropzone);
+
+      const itemsWrap = document.createElement("div");
+      itemsWrap.className = "roots-items";
+
+      const handlePlantItem = (item, rowEl, btnEl) => {
+        if (item.isUnifying) {
+          state.sila3Planted.add(item.id);
+          rowEl.classList.add("is-planted");
+          if (btnEl) {
+            btnEl.textContent = "Sudah Menyatu";
+            btnEl.disabled = true;
+          }
+          updateDropzoneText();
+          if (state.sila3Planted.size === totalNeeded) {
+            completeChallenge(3, "Pohon Beringin tumbuh di kanan atas perisai!", item.feedback);
+          } else {
+            showFeedback(true, `Akar persatuan tumbuh (${state.sila3Planted.size}/${totalNeeded})`, item.feedback);
+          }
+        } else {
+          showFeedback(false, "Sikap ini dapat melemahkan persatuan", item.feedback);
+        }
+      };
+
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("is-dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("is-dragover");
+        const droppedId = e.dataTransfer?.getData("text/plain");
+        const item = ch.items.find((i) => i.id === droppedId);
+        if (item) {
+          const row = itemsWrap.querySelector(`[data-root-id="${item.id}"]`);
+          const btn = row?.querySelector("button");
+          handlePlantItem(item, row, btn);
+        }
+      });
+
+      ch.items.forEach((item) => {
+        const isPlanted = state.sila3Planted.has(item.id);
+        const row = document.createElement("div");
+        row.className = `root-item-row${isPlanted ? " is-planted" : ""}`;
+        row.dataset.rootId = item.id;
+        row.setAttribute("draggable", String(!isPlanted));
+        row.addEventListener("dragstart", (e) => {
+          e.dataTransfer?.setData("text/plain", item.id);
+        });
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "root-item-text";
+        textSpan.textContent = item.label;
+
+        const tapBtn = document.createElement("button");
+        tapBtn.type = "button";
+        tapBtn.className = "btn btn-outline";
+        tapBtn.textContent = isPlanted ? "Sudah Menyatu" : "Satukan ke Akar";
+        tapBtn.disabled = isPlanted;
+        tapBtn.addEventListener("click", () => handlePlantItem(item, row, tapBtn));
+
+        row.appendChild(textSpan);
+        row.appendChild(tapBtn);
+        itemsWrap.appendChild(row);
+      });
+
+      bodyEl.appendChild(itemsWrap);
+    };
+
+    const renderSila4 = (ch) => {
+      const heardLabel = document.createElement("div");
+      heardLabel.className = "challenge-state";
+      const updateHeardLabel = () => {
+        heardLabel.textContent = `Langkah 1 · Dengarkan pendapat teman (${state.sila4Heard.size}/${ch.voices.length} didengarkan)`;
+      };
+      updateHeardLabel();
+      bodyEl.appendChild(heardLabel);
+
+      const voicesWrap = document.createElement("div");
+      voicesWrap.className = "voices-list";
+
+      ch.voices.forEach((v) => {
+        const isHeard = state.sila4Heard.has(v.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `voice-btn${isHeard ? " is-heard" : ""}`;
+
+        const head = document.createElement("div");
+        head.className = "voice-head";
+        head.innerHTML = `<strong>${v.speaker} (${v.role})</strong>`;
+
+        const status = document.createElement("span");
+        status.className = "voice-status";
+        status.textContent = isHeard ? "Sudah didengarkan" : "Ketuk untuk mendengar";
+        head.appendChild(status);
+
+        const opinion = document.createElement("span");
+        opinion.textContent = isHeard ? `"${v.opinion}"` : "Ketuk tombol ini untuk menyimak usulan temanmu.";
+
+        btn.appendChild(head);
+        btn.appendChild(opinion);
+
+        btn.addEventListener("click", () => {
+          state.sila4Heard.add(v.id);
+          btn.classList.add("is-heard");
+          status.textContent = "Sudah didengarkan";
+          opinion.textContent = `"${v.opinion}"`;
+          updateHeardLabel();
+        });
+
+        voicesWrap.appendChild(btn);
+      });
+      bodyEl.appendChild(voicesWrap);
+
+      const decWrap = document.createElement("div");
+      decWrap.className = "delib-decisions";
+      const decTitle = document.createElement("strong");
+      decTitle.textContent = "Langkah 2 · Pilih cara mengambil keputusan:";
+      decWrap.appendChild(decTitle);
+
+      ch.decisions.forEach((dec) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        if (state.sila4DecisionId === dec.id) {
+          btn.classList.add(dec.isMufakat ? "is-correct" : "is-try-again");
+        }
+        btn.innerHTML = `<strong>${dec.label}:</strong> ${dec.text}`;
+        btn.addEventListener("click", () => {
+          if (state.sila4Heard.size < ch.voices.length) {
+            showFeedback(
+              false,
+              "Dengarkan semua teman terlebih dahulu",
+              `Masih ada ${ch.voices.length - state.sila4Heard.size} pendapat teman yang belum disimak. Dalam musyawarah, setiap suara berhak didengar sebelum keputusan diambil.`
+            );
+            return;
+          }
+          state.sila4DecisionId = dec.id;
+          decWrap.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("is-correct", "is-try-again"));
+          if (dec.isMufakat) {
+            btn.classList.add("is-correct");
+            completeChallenge(4, "Kepala Banteng terpasang di kiri atas perisai!", `${dec.consequence} ${dec.feedback}`);
+          } else {
+            btn.classList.add("is-try-again");
+            showFeedback(false, `Akibat dari "${dec.label}"`, `${dec.consequence} ${dec.feedback}`);
+          }
+        });
+        decWrap.appendChild(btn);
+      });
+      bodyEl.appendChild(decWrap);
+    };
+
+    const renderSila5 = (ch) => {
+      const stockBar = document.createElement("div");
+      stockBar.className = "dist-stock-bar";
+
+      const getUsed = () => {
+        let padi = 0;
+        let kapas = 0;
+        Object.values(state.sila5Alloc).forEach((a) => {
+          padi += a.padi;
+          kapas += a.kapas;
+        });
+        return { padi, kapas };
+      };
+
+      const renderStock = () => {
+        const used = getUsed();
+        stockBar.innerHTML = `
+          <span>Sisa Padi (Pangan): <strong>${ch.totalPadi - used.padi} / ${ch.totalPadi}</strong></span>
+          <span>Sisa Kapas (Sandang): <strong>${ch.totalKapas - used.kapas} / ${ch.totalKapas}</strong></span>
+        `;
+      };
+
+      renderStock();
+      bodyEl.appendChild(stockBar);
+
+      const citizensWrap = document.createElement("div");
+      citizensWrap.className = "roots-items";
+
+      const refreshCitizens = () => {
+        citizensWrap.innerHTML = "";
+        ch.citizens.forEach((cit) => {
+          const alloc = state.sila5Alloc[cit.id];
+          const row = document.createElement("div");
+          row.className = "dist-citizen-row";
+
+          const info = document.createElement("div");
+          info.className = "dist-citizen-info";
+          info.innerHTML = `<strong>${cit.name}</strong><p>${cit.needDesc}</p>`;
+
+          const controls = document.createElement("div");
+          controls.className = "dist-controls";
+
+          const makeStepper = (labelText, key, maxTotal) => {
+            const grp = document.createElement("div");
+            grp.className = "stepper-group";
+
+            const lbl = document.createElement("span");
+            lbl.className = "stepper-label";
+            lbl.textContent = labelText;
+
+            const minusBtn = document.createElement("button");
+            minusBtn.type = "button";
+            minusBtn.className = "stepper-btn";
+            minusBtn.textContent = "−";
+            minusBtn.setAttribute("aria-label", `Kurangi ${labelText} untuk ${cit.name}`);
+
+            const valSpan = document.createElement("span");
+            valSpan.className = "stepper-val";
+            valSpan.textContent = String(alloc[key]);
+
+            const plusBtn = document.createElement("button");
+            plusBtn.type = "button";
+            plusBtn.className = "stepper-btn";
+            plusBtn.textContent = "+";
+            plusBtn.setAttribute("aria-label", `Tambah ${labelText} untuk ${cit.name}`);
+
+            minusBtn.addEventListener("click", () => {
+              if (alloc[key] > 0) {
+                alloc[key] -= 1;
+                renderStock();
+                refreshCitizens();
+              }
+            });
+
+            plusBtn.addEventListener("click", () => {
+              const used = getUsed();
+              if (used[key] < maxTotal) {
+                alloc[key] += 1;
+                renderStock();
+                refreshCitizens();
+              }
+            });
+
+            grp.appendChild(lbl);
+            grp.appendChild(minusBtn);
+            grp.appendChild(valSpan);
+            grp.appendChild(plusBtn);
+            return grp;
+          };
+
+          controls.appendChild(makeStepper("Padi", "padi", ch.totalPadi));
+          controls.appendChild(makeStepper("Kapas", "kapas", ch.totalKapas));
+
+          row.appendChild(info);
+          row.appendChild(controls);
+          citizensWrap.appendChild(row);
+        });
+      };
+
+      refreshCitizens();
+      bodyEl.appendChild(citizensWrap);
+
+      const actionsRow = document.createElement("div");
+      actionsRow.className = "dist-actions";
+
+      const equalBtn = document.createElement("button");
+      equalBtn.type = "button";
+      equalBtn.className = "btn btn-outline";
+      equalBtn.textContent = "Coba Bagi Sama Rata (1, 1)";
+      equalBtn.addEventListener("click", () => {
+        ch.citizens.forEach((cit) => {
+          state.sila5Alloc[cit.id] = { padi: 1, kapas: 1 };
+        });
+        renderStock();
+        refreshCitizens();
+        showFeedback(false, "Mengapa sama rata belum tentu adil?", ch.equalFeedback);
+      });
+
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "btn btn-primary";
+      checkBtn.textContent = "Periksa Pembagian";
+      checkBtn.addEventListener("click", () => {
+        const isEqualAll = ch.citizens.every((cit) => {
+          const a = state.sila5Alloc[cit.id];
+          return a.padi === 1 && a.kapas === 1;
+        });
+        if (isEqualAll) {
+          showFeedback(false, "Sama rata belum sesuai kebutuhan", ch.equalFeedback);
+          return;
+        }
+        const isMatch = ch.citizens.every((cit) => {
+          const a = state.sila5Alloc[cit.id];
+          return a.padi === cit.targetPadi && a.kapas === cit.targetKapas;
+        });
+        if (isMatch) {
+          completeChallenge(5, "Padi dan Kapas terpasang di kiri bawah perisai!", ch.successFeedback);
+        } else {
+          showFeedback(false, "Mari sesuaikan kembali bantuannya", ch.mismatchFeedback);
+        }
+      });
+
+      actionsRow.appendChild(equalBtn);
+      actionsRow.appendChild(checkBtn);
+      bodyEl.appendChild(actionsRow);
+    };
+
+    const selectChallenge = (index) => {
+      const safeIdx = (index + challenges.length) % challenges.length;
+      state.activeChallengeIdx = safeIdx;
+      const ch = challenges[safeIdx];
+
+      if (tagEl) tagEl.textContent = `Sila ${ch.sila} · ${ch.positionLabel}`;
+      if (titleEl) titleEl.textContent = ch.title;
+      if (promptEl) promptEl.textContent = ch.prompt;
+
+      const isDone = state.perisaiUnlocked.has(ch.sila);
+      if (stateLabelEl) {
+        stateLabelEl.textContent = isDone ? "Lambang terpasang" : "Belum selesai";
+        stateLabelEl.classList.toggle("is-done", isDone);
+      }
+
+      bodyEl.innerHTML = "";
+      hideFeedback();
+
+      if (ch.type === "choice") renderSila1(ch);
+      else if (ch.type === "chain") renderSila2(ch);
+      else if (ch.type === "roots") renderSila3(ch);
+      else if (ch.type === "deliberation") renderSila4(ch);
+      else if (ch.type === "distribution") renderSila5(ch);
+
+      syncShieldVisuals();
+    };
+
+    // Buat tab Sila 1 - 5 dengan navigasi keyboard panah
+    challenges.forEach((ch, idx) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "ch-tab";
+      tab.setAttribute("role", "tab");
+      tab.innerHTML = `<span class="ch-tab-dot" aria-hidden="true"></span><span>Sila ${ch.sila}</span>`;
+      tab.addEventListener("click", () => selectChallenge(idx));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") selectChallenge(idx + 1);
+        if (e.key === "ArrowLeft") selectChallenge(idx - 1);
+      });
+      tabsWrap.appendChild(tab);
+    });
+
+    // Klik atau Enter/Space langsung pada bagian perisai SVG
+    challenges.forEach((ch, idx) => {
+      const region = document.getElementById(`shieldRegion${ch.sila}`);
+      if (!region) return;
+      region.addEventListener("click", () => selectChallenge(idx));
+      region.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectChallenge(idx);
+        }
+      });
+    });
+
+    prevBtn?.addEventListener("click", () => selectChallenge(state.activeChallengeIdx - 1));
+    nextBtn?.addEventListener("click", () => selectChallenge(state.activeChallengeIdx + 1));
+
+    // Saran janji & Formulir Kartu Janji Pancasilaku
+    if (suggestionButtons && promiseInput) {
+      DATA.perisaiChallenges.promiseSuggestions.forEach((text) => {
+        const sBtn = document.createElement("button");
+        sBtn.type = "button";
+        sBtn.className = "suggestion-btn";
+        sBtn.textContent = text;
+        sBtn.addEventListener("click", () => {
+          promiseInput.value = text;
+          promiseInput.focus();
+        });
+        suggestionButtons.appendChild(sBtn);
+      });
+    }
+
+    promiseForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameVal = nameInput?.value.trim() || "";
+      const promiseVal = promiseInput?.value.trim() || "";
+
+      if (!nameVal || !promiseVal) {
+        if (formError) {
+          formError.hidden = false;
+          formError.textContent = "Silakan isi nama dan satu janji kecilmu terlebih dahulu.";
+        }
+        return;
+      }
+
+      if (formError) formError.hidden = true;
+      if (pcName) pcName.textContent = nameVal;
+      if (pcPromise) pcPromise.textContent = `"${promiseVal}"`;
+      if (pcDate) {
+        pcDate.textContent = new Date().toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+      }
+
+      promiseForm.hidden = true;
+      if (cardWrap) cardWrap.hidden = false;
+    });
+
+    editPromiseBtn?.addEventListener("click", () => {
+      if (cardWrap) cardWrap.hidden = true;
+      if (promiseForm) promiseForm.hidden = false;
+      nameInput?.focus();
+    });
+
+    printPromiseBtn?.addEventListener("click", () => {
+      window.print();
+    });
+
+    selectChallenge(0);
+  }
+
+  /* ========================================================================
+     5. EKSPLORASI GARUDA PANCASILA HOTSPOT
+     ======================================================================== */
+  function initGarudaExplorer() {
+    const hotspotLayer = document.getElementById("hotspotLayer");
+    const pillsWrap = document.getElementById("hotspotPills");
+    const svgParts = document.querySelectorAll(".garuda-part");
+    const badgeEl = document.getElementById("garudaBadge");
+    const titleEl = document.getElementById("garudaTitle");
+    const summaryEl = document.getElementById("garudaSummary");
+    const detailEl = document.getElementById("garudaDetail");
+    const prevBtn = document.getElementById("garudaPrevBtn");
+    const nextBtn = document.getElementById("garudaNextBtn");
+
+    const hotspots = DATA.garudaHotspots;
+    if (!hotspotLayer || !pillsWrap) return;
+
+    const selectHotspot = (index) => {
+      const safeIdx = (index + hotspots.length) % hotspots.length;
+      state.activeGarudaIdx = safeIdx;
+      const item = hotspots[safeIdx];
+
+      state.garudaExplored.add(item.id);
+      updateExplorationProgress();
+
+      if (badgeEl) badgeEl.textContent = item.badge;
+      if (titleEl) titleEl.textContent = item.title;
+      if (summaryEl) summaryEl.textContent = item.summary;
+      if (detailEl) detailEl.textContent = item.detail;
+
+      hotspotLayer.querySelectorAll(".hotspot-dot").forEach((dot, idx) => {
+        const hId = hotspots[idx].id;
+        dot.classList.toggle("active", idx === safeIdx);
+        dot.classList.toggle("explored", state.garudaExplored.has(hId));
+        dot.setAttribute("aria-pressed", String(idx === safeIdx));
+      });
+
+      pillsWrap.querySelectorAll(".hotspot-pill").forEach((pill, idx) => {
+        pill.classList.toggle("active", idx === safeIdx);
+        pill.setAttribute("aria-selected", String(idx === safeIdx));
+      });
+
+      svgParts.forEach((part) => {
+        const match = part.dataset.part === item.id;
+        part.classList.toggle("is-highlighted", match);
+        part.classList.toggle("is-dimmed", !match);
+      });
+    };
+
+    hotspots.forEach((item, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "hotspot-dot";
+      dot.style.left = `${item.coords.x}%`;
+      dot.style.top = `${item.coords.y}%`;
+      dot.innerHTML = `<span class="hotspot-dot-badge">${idx + 1}</span>`;
+      dot.setAttribute("aria-label", `Periksa ${item.label}`);
+      dot.addEventListener("click", () => selectHotspot(idx));
+      hotspotLayer.appendChild(dot);
+
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "hotspot-pill";
+      pill.setAttribute("role", "tab");
+      pill.textContent = item.label;
+      pill.addEventListener("click", () => selectHotspot(idx));
+      pillsWrap.appendChild(pill);
+    });
+
+    svgParts.forEach((part) => {
+      part.addEventListener("click", () => {
+        const idx = hotspots.findIndex((h) => h.id === part.dataset.part);
+        if (idx !== -1) selectHotspot(idx);
+      });
+    });
+
+    prevBtn?.addEventListener("click", () => selectHotspot(state.activeGarudaIdx - 1));
+    nextBtn?.addEventListener("click", () => selectHotspot(state.activeGarudaIdx + 1));
+
+    selectHotspot(0);
+  }
+
+  /* ========================================================================
+     6. EKSPLORASI LIMA SILA
+     ======================================================================== */
+  function getSilaEmblemSvg(silaNumber) {
+    switch (silaNumber) {
+      case 1:
+        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <polygon points="60,12 73,43 107,46 81,69 89,102 60,84 31,102 39,69 13,46 47,43" fill="#D99A2B" stroke="#2B2622" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>`;
+      case 2:
+        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="38" stroke="#D99A2B" stroke-width="4" stroke-dasharray="12 8"/>
+          <rect x="24" y="48" width="22" height="22" rx="4" stroke="#FAF6EF" stroke-width="4" fill="#B3261E"/>
+          <circle cx="60" cy="59" r="12" stroke="#D99A2B" stroke-width="4" fill="#2B2622"/>
+          <rect x="74" y="48" width="22" height="22" rx="4" stroke="#FAF6EF" stroke-width="4" fill="#B3261E"/>
+          <circle cx="60" cy="24" r="10" stroke="#D99A2B" stroke-width="3.5" fill="#2B2622"/>
+          <circle cx="60" cy="95" r="10" stroke="#D99A2B" stroke-width="3.5" fill="#2B2622"/>
+        </svg>`;
+      case 3:
+        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M60,18 C34,18 18,36 22,58 C18,70 28,80 44,78 H76 C92,80 102,70 98,58 C102,36 86,18 60,18 Z" fill="#2F6B4F" stroke="#2B2622" stroke-width="2.5"/>
+          <path d="M54,72 V104 M66,72 V104 M42,76 L40,98 M78,76 L80,98" stroke="#2B2622" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M35,104 H85" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      case 4:
+        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M20,26 C18,46 28,58 40,60 L44,88 C44,98 76,98 76,88 L80,60 C92,58 102,46 100,26 C92,38 82,42 74,40 H46 C38,42 28,38 20,26 Z" fill="#2B2622" stroke="#B3261E" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="48" cy="60" r="3.5" fill="#FAF6EF"/>
+          <circle cx="72" cy="60" r="3.5" fill="#FAF6EF"/>
+          <path d="M52,82 Q60,88 68,82" stroke="#D99A2B" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      case 5:
+      default:
+        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M38,98 C30,72 32,42 48,22" stroke="#D99A2B" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="34" cy="40" rx="6" ry="4" transform="rotate(-30 34 40)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
+          <ellipse cx="31" cy="54" rx="6" ry="4" transform="rotate(-25 31 54)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
+          <ellipse cx="32" cy="68" rx="6" ry="4" transform="rotate(-15 32 68)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
+          <path d="M82,98 C90,72 88,42 72,22" stroke="#2F6B4F" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="84" cy="40" r="8" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.5"/>
+          <circle cx="87" cy="57" r="8" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.5"/>
+          <circle cx="84" cy="74" r="8" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.5"/>
+        </svg>`;
+    }
+  }
+
+  function initSilaExplorer() {
+    const selector = document.getElementById("silaSelector");
+    const panel = document.getElementById("silaContentPanel");
+    const emblemSvg = document.getElementById("silaEmblemSvg");
+    const symbolName = document.getElementById("silaSymbolName");
+    const numberBadge = document.getElementById("silaNumberBadge");
+    const bunyiEl = document.getElementById("silaBunyi");
+    const maknaEl = document.getElementById("silaMakna");
+    const valuesList = document.getElementById("silaValuesGrid");
+    const practiceText = document.getElementById("silaPracticeText");
+    const ctxTabs = document.getElementById("contextTabs");
+    const prevBtn = document.getElementById("silaPrevBtn");
+    const nextBtn = document.getElementById("silaNextBtn");
+    const stepIndicator = document.getElementById("silaStepIndicator");
+
+    if (!selector || !panel) return;
+
+    const silas = DATA.sila;
+
+    const renderPracticeText = () => {
+      const current = silas[state.activeSilaIdx];
+      if (practiceText) {
+        practiceText.textContent = current.penerapan[state.activeSilaContext];
+      }
+    };
+
+    const selectSila = (index) => {
+      const safeIdx = (index + silas.length) % silas.length;
+      state.activeSilaIdx = safeIdx;
+      const item = silas[safeIdx];
+
+      state.silaExplored.add(item.number);
+      updateExplorationProgress();
+
+      selector.querySelectorAll(".sila-tab").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === safeIdx);
+        btn.setAttribute("aria-selected", String(idx === safeIdx));
+      });
+
+      const applyContent = () => {
+        if (emblemSvg) emblemSvg.innerHTML = getSilaEmblemSvg(item.number);
+        if (symbolName) symbolName.textContent = item.symbolName;
+        if (numberBadge) numberBadge.textContent = `Sila Ke-${item.number} (${item.roman})`;
+        if (bunyiEl) bunyiEl.textContent = item.bunyi;
+        if (maknaEl) maknaEl.textContent = item.makna;
+        if (stepIndicator) stepIndicator.textContent = `${item.number} / ${silas.length}`;
+
+        if (valuesList) {
+          valuesList.innerHTML = item.nilai
+            .map((v) => `<li><strong>${v.judul}</strong><span>${v.desc}</span></li>`)
+            .join("");
+        }
+
+        renderPracticeText();
+      };
+
+      if (prefersReducedMotion) {
+        applyContent();
+      } else {
+        panel.classList.add("is-switching");
+        window.setTimeout(() => {
+          applyContent();
+          panel.classList.remove("is-switching");
+        }, 120);
+      }
+    };
+
+    silas.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sila-tab";
+      btn.setAttribute("role", "tab");
+      btn.innerHTML = `<span class="sila-tab-num">Sila ${item.roman}</span><span class="sila-tab-title">${item.shortTitle}</span>`;
+      btn.addEventListener("click", () => selectSila(idx));
+      selector.appendChild(btn);
+    });
+
+    ctxTabs?.querySelectorAll(".ctx-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.activeSilaContext = tab.dataset.ctx;
+        ctxTabs.querySelectorAll(".ctx-tab").forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        renderPracticeText();
+      });
+    });
+
+    prevBtn?.addEventListener("click", () => selectSila(state.activeSilaIdx - 1));
+    nextBtn?.addEventListener("click", () => selectSila(state.activeSilaIdx + 1));
+
+    selectSila(0);
+  }
+
+  /* ========================================================================
+     7. LINIMASA SEJARAH
+     ======================================================================== */
+  function initTimeline() {
+    const track = document.getElementById("timelineTrack");
+    const dateEl = document.getElementById("tdDate");
+    const phaseEl = document.getElementById("tdPhase");
+    const titleEl = document.getElementById("tdTitle");
+    const figureEl = document.getElementById("tdFigure");
+    const summaryEl = document.getElementById("tdSummary");
+    const quoteEl = document.getElementById("tdQuote");
+    const sigEl = document.getElementById("tdSignificance");
+    const prevBtn = document.getElementById("tlPrevBtn");
+    const nextBtn = document.getElementById("tlNextBtn");
+
+    if (!track) return;
+    const events = DATA.timeline;
+
+    const selectEvent = (index) => {
+      const safeIdx = (index + events.length) % events.length;
+      state.activeTimelineIdx = safeIdx;
+      const ev = events[safeIdx];
+
+      state.timelineExplored.add(ev.id);
+      updateExplorationProgress();
+
+      track.querySelectorAll(".tl-node").forEach((node, idx) => {
+        node.classList.toggle("active", idx === safeIdx);
+        node.setAttribute("aria-selected", String(idx === safeIdx));
+      });
+
+      if (dateEl) dateEl.textContent = ev.date;
+      if (phaseEl) phaseEl.textContent = ev.phase;
+      if (titleEl) titleEl.textContent = ev.title;
+      if (figureEl) figureEl.textContent = ev.figure;
+      if (summaryEl) summaryEl.textContent = ev.summary;
+      if (quoteEl) quoteEl.textContent = `"${ev.quote}"`;
+      if (sigEl) sigEl.textContent = ev.significance;
+    };
+
+    events.forEach((ev, idx) => {
+      const node = document.createElement("button");
+      node.type = "button";
+      node.className = "tl-node";
+      node.setAttribute("role", "tab");
+      node.innerHTML = `<span class="tl-node-date">${ev.date}</span><span class="tl-node-title">${ev.title}</span>`;
+      node.addEventListener("click", () => selectEvent(idx));
+      track.appendChild(node);
+    });
+
+    prevBtn?.addEventListener("click", () => selectEvent(state.activeTimelineIdx - 1));
+    nextBtn?.addEventListener("click", () => selectEvent(state.activeTimelineIdx + 1));
+
+    selectEvent(0);
+  }
+
+  /* ========================================================================
+     8. KUIS INTERAKTIF
+     ======================================================================== */
+  function initQuiz() {
+    const activeView = document.getElementById("quizActiveView");
+    const resultView = document.getElementById("quizResultView");
+    const counterEl = document.getElementById("quizCounter");
+    const progressFill = document.getElementById("quizProgressFill");
+    const questionEl = document.getElementById("quizQuestion");
+    const optionsEl = document.getElementById("quizOptions");
+    const feedbackEl = document.getElementById("quizFeedback");
+    const feedbackTitle = document.getElementById("quizFeedbackTitle");
+    const feedbackText = document.getElementById("quizFeedbackText");
+    const nextBtn = document.getElementById("quizNextBtn");
+    const resultBadge = document.getElementById("resultBadge");
+    const resultScore = document.getElementById("resultScore");
+    const resultMessage = document.getElementById("resultMessage");
+    const retryBtn = document.getElementById("quizRetryBtn");
+
+    if (!activeView || !optionsEl) return;
+
+    const questions = DATA.quiz;
+    const keys = ["A", "B", "C", "D"];
+
+    const renderQuestion = () => {
+      const q = questions[state.quizIdx];
+      state.quizAnswered = false;
+
+      if (counterEl) counterEl.textContent = `Pertanyaan ${state.quizIdx + 1} dari ${questions.length}`;
+      if (progressFill) progressFill.style.width = `${((state.quizIdx + 1) / questions.length) * 100}%`;
+      if (questionEl) questionEl.textContent = q.question;
+      if (feedbackEl) {
+        feedbackEl.hidden = true;
+        feedbackEl.classList.remove("correct", "wrong");
+      }
+      if (nextBtn) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = state.quizIdx === questions.length - 1 ? "Lihat Hasil Akhir →" : "Lanjut →";
+      }
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-option";
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", "false");
+        btn.innerHTML = `<span class="quiz-option-key">${keys[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => handleAnswer(idx));
+        optionsEl.appendChild(btn);
+      });
+    };
+
+    const handleAnswer = (chosenIdx) => {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+
+      const q = questions[state.quizIdx];
+      const isCorrect = chosenIdx === q.correctIndex;
+      if (isCorrect) state.quizScore += 1;
+
+      const optionBtns = optionsEl.querySelectorAll(".quiz-option");
+      optionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) btn.classList.add("is-correct");
+        if (idx === chosenIdx && !isCorrect) btn.classList.add("is-wrong");
+        if (idx === chosenIdx) btn.setAttribute("aria-checked", "true");
+      });
+
+      if (feedbackEl && feedbackTitle && feedbackText) {
+        feedbackEl.hidden = false;
+        feedbackEl.classList.add(isCorrect ? "correct" : "wrong");
+        feedbackTitle.textContent = isCorrect ? "Tepat sekali." : "Belum tepat, mari simak penjelasannya.";
+        feedbackText.textContent = q.explanation;
+      }
+
+      if (nextBtn) nextBtn.disabled = false;
+    };
+
+    const showResult = () => {
+      activeView.hidden = true;
+      if (resultView) resultView.hidden = false;
+
+      state.quizCompleted = true;
+      updateExplorationProgress();
+
+      const total = questions.length;
+      const ratio = state.quizScore / total;
+      let badge = "Terus Belajar";
+      let msg = "Terima kasih sudah mencoba. Kamu bisa membaca ulang bagian Lima Sila atau mencoba Bangun Perisai lagi.";
+
+      if (ratio >= 0.8) {
+        badge = "Pemahaman Sangat Baik";
+        msg = "Pemahamanmu mengenai simbol, sejarah, dan penerapan nilai-nilai Pancasila sudah sangat baik.";
+      } else if (ratio >= 0.5) {
+        badge = "Pemahaman Cukup Baik";
+        msg = "Kamu sudah memahami sebagian besar pokok Pancasila. Coba periksa kembali bagian yang terlewat.";
+      }
+
+      if (resultBadge) resultBadge.textContent = badge;
+      if (resultScore) resultScore.textContent = `${state.quizScore} / ${total}`;
+      if (resultMessage) resultMessage.textContent = msg;
+    };
+
+    nextBtn?.addEventListener("click", () => {
+      if (state.quizIdx < questions.length - 1) {
+        state.quizIdx += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    retryBtn?.addEventListener("click", () => {
+      state.quizIdx = 0;
+      state.quizScore = 0;
+      if (resultView) resultView.hidden = true;
+      activeView.hidden = false;
+      renderQuestion();
+    });
+
+    renderQuestion();
+  }
+
+  /* ========================================================================
+     9. ANIMASI REVEAL YANG RINGAN
+     ======================================================================== */
+  function initScrollAnimations() {
+    const reveals = document.querySelectorAll(".reveal");
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      reveals.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: "0px 0px 100px 0px" }
+    );
+    reveals.forEach((el) => revealObserver.observe(el));
+  }
+
+  /* ========================================================================
+     INISIALISASI
+     ======================================================================== */
+  document.addEventListener("DOMContentLoaded", () => {
+    initNavigation();
+    initProgressPopover();
+    initVideoPlayer();
+    initPerisaiBuilder();
+    initGarudaExplorer();
+    initSilaExplorer();
+    initTimeline();
+    initQuiz();
+    initScrollAnimations();
+    updateExplorationProgress();
+  });
+})();

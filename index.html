@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Media pembelajaran interaktif Pancasila: bangun Perisai Pancasila melalui studi kasus lima sila, bedah lambang Garuda, linimasa 1945, dan kuis pemahaman." />
+  <title>Pancasila — Belajar Bermakna dari Lima Sila</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#pengantar">Langsung ke konten utama</a>
+
+  <!-- Header & Indikator Progres -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#pengantar" class="brand" aria-label="Beranda Belajar Pancasila">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M6 5H26V17C26 23 16 28 16 28C16 28 6 23 6 17V5Z" stroke="#2B2622" stroke-width="2.2" fill="#FAF6EF"/>
+            <polygon points="16,9 17.8,13.4 22.5,13.8 18.9,16.9 20,21.5 16,19 12,21.5 13.1,16.9 9.5,13.8 14.2,13.4" fill="#B3261E"/>
+          </svg>
+        </span>
+        <span class="brand-text">Pancasila</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a href="#pengantar" class="nav-link active" data-section="pengantar">Pengantar</a>
+        <a href="#bangun-perisai" class="nav-link" data-section="bangun-perisai">Bangun Perisai</a>
+        <a href="#garuda" class="nav-link" data-section="garuda">Garuda</a>
+        <a href="#lima-sila" class="nav-link" data-section="lima-sila">Lima Sila</a>
+        <a href="#sejarah" class="nav-link" data-section="sejarah">Sejarah</a>
+        <a href="#kuis" class="nav-link" data-section="kuis">Kuis</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="progress-pill" id="progressPillBtn" aria-expanded="false" aria-controls="progressPopover">
+          <span class="progress-ring" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+              <circle class="ring-bg" cx="18" cy="18" r="15" />
+              <circle class="ring-fill" id="progressRingFill" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="94.25" />
+            </svg>
+          </span>
+          <span class="progress-label"><strong id="progressPercent">0%</strong> <span class="hide-xs">Progres</span></span>
+        </button>
+
+        <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileDrawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="scroll-meter" aria-hidden="true">
+      <div class="scroll-meter-bar" id="scrollMeterBar"></div>
+    </div>
+
+    <!-- Rincian Progres -->
+    <div class="progress-popover" id="progressPopover" role="dialog" aria-label="Rincian Progres Belajar" hidden>
+      <div class="popover-head">
+        <h3>Jejak Belajar Anda</h3>
+        <button type="button" class="icon-close" id="closePopoverBtn" aria-label="Tutup rincian progres">&times;</button>
+      </div>
+      <p class="popover-sub">Selesaikan tantangan dan eksplorasi materi di bawah ini.</p>
+      <ul class="checklist" id="progressChecklist">
+        <li data-track="perisai"><span class="check-dot" aria-hidden="true"></span>Bangun Perisai Pancasila (<span id="trackPerisaiCount">0/5</span>)</li>
+        <li data-track="video"><span class="check-dot" aria-hidden="true"></span>Menyimak pengantar visual</li>
+        <li data-track="garuda"><span class="check-dot" aria-hidden="true"></span>Mengenal simbol Garuda (<span id="trackGarudaCount">1/6</span>)</li>
+        <li data-track="sila"><span class="check-dot" aria-hidden="true"></span>Membaca Lima Sila (<span id="trackSilaCount">1/5</span>)</li>
+        <li data-track="timeline"><span class="check-dot" aria-hidden="true"></span>Menelusuri sejarah 1945 (<span id="trackTimelineCount">1/5</span>)</li>
+        <li data-track="quiz"><span class="check-dot" aria-hidden="true"></span>Menyelesaikan kuis pemahaman</li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Menu Navigasi Seluler -->
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <nav aria-label="Navigasi seluler">
+      <a href="#pengantar" class="drawer-link" data-section="pengantar">01 · Pengantar Visual</a>
+      <a href="#bangun-perisai" class="drawer-link" data-section="bangun-perisai">02 · Bangun Perisai Pancasila</a>
+      <a href="#garuda" class="drawer-link" data-section="garuda">03 · Lambang Garuda Pancasila</a>
+      <a href="#lima-sila" class="drawer-link" data-section="lima-sila">04 · Makna Lima Sila</a>
+      <a href="#sejarah" class="drawer-link" data-section="sejarah">05 · Linimasa Sejarah 1945</a>
+      <a href="#kuis" class="drawer-link" data-section="kuis">06 · Kuis Pemahaman</a>
+    </nav>
+  </div>
+
+  <main>
+    <!-- =========================================================
+         01 · PENGANTAR & STORYBOARD VISUAL
+         ========================================================= -->
+    <section id="pengantar" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="section-index">01 · Pengantar</div>
+          <h1 class="hero-title">
+            Memahami <em>Pancasila</em> Lewat Sikap Sehari-hari
+          </h1>
+          <p class="hero-lead">
+            Pancasila bukan sekadar daftar lima kalimat untuk dihafalkan. Di halaman ini, anak-anak hingga orang dewasa dapat menguji pilihan sikap nyata, merakit perisai negara langkah demi langkah, dan mengenal makna di balik setiap simbolnya.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#bangun-perisai" class="btn btn-primary">
+              Mulai Bangun Perisai
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a href="#lima-sila" class="btn btn-secondary">Pelajari Lima Sila</a>
+          </div>
+
+          <dl class="hero-facts">
+            <div class="fact-item">
+              <dt>5 Tantangan</dt>
+              <dd>Simulasi sikap tiap sila</dd>
+            </div>
+            <div class="fact-item">
+              <dt>6 Bagian</dt>
+              <dd>Anatomi lambang Garuda</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Kartu Janji</dt>
+              <dd>Refleksi pribadi di akhir</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Pemutar Pengantar Visual -->
+        <div class="hero-media reveal">
+          <div class="video-frame" id="videoFrame">
+            <div class="video-badge">
+              <span class="badge-bar" aria-hidden="true"></span>
+              Pengantar · 0:16
+            </div>
+
+            <video
+              id="introVideo"
+              class="intro-video"
+              poster="assets/video-poster.jpg"
+              playsinline
+              muted
+              preload="none"
+              aria-label="Presentasi visual pengenalan Pancasila"
+            >
+              Browser Anda tidak mendukung pemutar video HTML5.
+            </video>
+
+            <div class="storyboard-stage" id="storyboardStage" hidden aria-live="polite">
+              <div class="storyboard-slide" id="storyboardSlide">
+                <span class="sb-step" id="sbStep">Bab 1 / 4</span>
+                <h2 class="sb-title" id="sbTitle">PANCASILA</h2>
+                <p class="sb-desc" id="sbDesc">Lima Sila dalam Kehidupan Sehari-hari</p>
+              </div>
+            </div>
+
+            <div class="video-fallback" id="videoFallback" hidden>
+              <div class="fallback-inner">
+                <h2>Ringkasan Pengantar Pancasila</h2>
+                <p>Pancasila terdiri atas lima sila yang saling berkaitan: Ketuhanan, Kemanusiaan, Persatuan, Kerakyatan, dan Keadilan Sosial.</p>
+                <button type="button" class="btn btn-secondary" id="retryVideoBtn">Muat Ulang Tampilan</button>
+              </div>
+            </div>
+
+            <button type="button" class="video-center-play" id="videoCenterPlay" aria-label="Putar pengantar visual Pancasila">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+                <polygon points="7,5 19,12 7,19" />
+              </svg>
+            </button>
+
+            <div class="video-controls" id="videoControls">
+              <button type="button" class="vc-btn" id="vcPlayBtn" aria-label="Putar pengantar">
+                <span class="icon-play" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><polygon points="5,3 17,10 5,17"/></svg>
+                </span>
+                <span class="icon-pause" aria-hidden="true" hidden>
+                  <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="4" y="3" width="4" height="14"/><rect x="12" y="3" width="4" height="14"/></svg>
+                </span>
+              </button>
+
+              <div class="vc-progress-wrap">
+                <input
+                  type="range"
+                  id="vcScrubber"
+                  class="vc-scrubber"
+                  min="0"
+                  max="100"
+                  value="0"
+                  step="0.5"
+                  aria-label="Posisi waktu pengantar visual"
+                />
+              </div>
+
+              <span class="vc-time" id="vcTime">0:00 / 0:16</span>
+
+              <button type="button" class="vc-btn" id="vcMuteBtn" aria-label="Aktifkan suara" aria-pressed="true" title="Suara nonaktif secara bawaan">
+                <span class="icon-muted" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                  </svg>
+                </span>
+                <span class="icon-unmuted" aria-hidden="true" hidden>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                </span>
+              </button>
+
+              <button type="button" class="vc-btn" id="vcFullscreenBtn" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="video-caption-bar">
+            <p id="videoSubtitleText">
+              Tekan tombol putar untuk melihat ringkasan empat babak pengantar Pancasila.
+            </p>
+            <button type="button" class="btn btn-outline btn-compact" id="transcriptToggleBtn" aria-expanded="false" aria-controls="videoTranscript">
+              Transkrip
+            </button>
+          </div>
+
+          <div class="video-transcript" id="videoTranscript" hidden>
+            <p><strong>00:00–00:04</strong> — Pancasila: Lima Sila dalam Kehidupan Sehari-hari.</p>
+            <p><strong>00:04–00:08</strong> — Ketuhanan, Kemanusiaan, Persatuan, Kerakyatan, dan Keadilan Sosial saling melengkapi.</p>
+            <p><strong>00:08–00:12</strong> — Bhinneka Tunggal Ika: Berbeda-beda tetapi tetap satu jua.</p>
+            <p><strong>00:12–00:16</strong> — Setiap pilihan kecil di rumah, sekolah, dan lingkungan ikut menjaga nilai bangsa.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         02 · FITUR UTAMA: BANGUN PERISAI PANCASILA
+         ========================================================= -->
+    <section id="bangun-perisai" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-index">02 · Fitur Utama</div>
+          <h2 class="section-title">Bangun <em>Perisai Pancasila</em></h2>
+          <p class="section-subtitle">
+            Perisai ini masih berupa garis luar yang kosong. Selesaikan lima tantangan sikap di sebelah kanan agar tiap lambang muncul di posisi resminya pada perisai.
+          </p>
+        </div>
+
+        <div class="perisai-layout">
+          <!-- Kolom Kiri: Perisai SVG Interaktif -->
+          <div class="perisai-board reveal">
+            <div class="perisai-board-head">
+              <span>Status Perisai</span>
+              <strong id="perisaiProgressText">0 dari 5 lambang terpasang</strong>
+            </div>
+
+            <div class="perisai-svg-wrap">
+              <svg viewBox="0 0 360 400" class="perisai-svg" id="perisaiSvg" role="img" aria-label="Perisai Pancasila yang terisi seiring penyelesaian lima tantangan">
+                <!-- Bentuk Perisai Dasar (Garis Luar) -->
+                <path
+                  d="M44,32 H316 V206 C316,294 180,368 180,368 C180,368 44,294 44,206 Z"
+                  fill="#FAF6EF"
+                  stroke="#2B2622"
+                  stroke-width="4"
+                />
+
+                <!-- KIRI ATAS: Sila 4 (Kepala Banteng, latar merah bata saat terbuka) -->
+                <g class="shield-region" id="shieldRegion4" data-sila="4" tabindex="0" role="button" aria-label="Sila 4: Kepala Banteng di kiri atas perisai">
+                  <path d="M48,36 H180 V180 H48 Z" class="region-bg region-red" />
+                  <text x="92" y="114" class="region-hint" text-anchor="middle">IV</text>
+                  <g class="region-symbol" aria-hidden="true">
+                    <!-- Kepala Banteng -->
+                    <path d="M74,80 C70,97 81,108 93,111 L97,138 C98,147 130,147 131,138 L135,111 C147,108 158,97 154,80 C146,91 136,95 127,93 L101,93 C92,95 82,91 74,80 Z" fill="#2B2622" stroke="#FAF6EF" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="104" cy="112" r="3" fill="#FAF6EF"/>
+                    <circle cx="124" cy="112" r="3" fill="#FAF6EF"/>
+                    <path d="M107,131 Q114,136 121,131" stroke="#D99A2B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                  </g>
+                </g>
+
+                <!-- KANAN ATAS: Sila 3 (Pohon Beringin, latar krem saat terbuka) -->
+                <g class="shield-region" id="shieldRegion3" data-sila="3" tabindex="0" role="button" aria-label="Sila 3: Pohon Beringin di kanan atas perisai">
+                  <path d="M180,36 H312 V180 H180 Z" class="region-bg region-light" />
+                  <text x="266" y="114" class="region-hint" text-anchor="middle">III</text>
+                  <g class="region-symbol" aria-hidden="true">
+                    <!-- Pohon Beringin -->
+                    <path d="M248,66 C227,66 214,80 218,98 C214,108 223,116 235,115 H261 C273,116 282,108 278,98 C282,80 269,66 248,66 Z" fill="#2F6B4F" stroke="#2B2622" stroke-width="2"/>
+                    <path d="M243,112 V146 M253,112 V146 M232,115 L228,140 M264,115 L268,140" stroke="#2B2622" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="222" y1="146" x2="274" y2="146" stroke="#2F6B4F" stroke-width="2.5" stroke-linecap="round"/>
+                  </g>
+                </g>
+
+                <!-- KIRI BAWAH: Sila 5 (Padi dan Kapas, latar krem saat terbuka) -->
+                <g class="shield-region" id="shieldRegion5" data-sila="5" tabindex="0" role="button" aria-label="Sila 5: Padi dan Kapas di kiri bawah perisai">
+                  <path d="M48,180 H180 V363 C180,363 48,290 48,206 Z" class="region-bg region-light" />
+                  <text x="108" y="264" class="region-hint" text-anchor="middle">V</text>
+                  <g class="region-symbol" aria-hidden="true">
+                    <!-- Padi dan Kapas -->
+                    <path d="M96,300 C84,274 86,246 102,226" stroke="#D99A2B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="90" cy="244" rx="6" ry="3.5" transform="rotate(-30 90 244)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
+                    <ellipse cx="87" cy="259" rx="6" ry="3.5" transform="rotate(-22 87 259)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
+                    <ellipse cx="88" cy="274" rx="6" ry="3.5" transform="rotate(-12 88 274)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
+                    <path d="M132,300 C142,274 140,246 124,226" stroke="#2F6B4F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="133" cy="242" r="7" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.2"/>
+                    <circle cx="137" cy="260" r="7" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.2"/>
+                    <circle cx="134" cy="278" r="7" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.2"/>
+                  </g>
+                </g>
+
+                <!-- KANAN BAWAH: Sila 2 (Rantai, latar merah bata saat terbuka) -->
+                <g class="shield-region" id="shieldRegion2" data-sila="2" tabindex="0" role="button" aria-label="Sila 2: Rantai di kanan bawah perisai">
+                  <path d="M180,180 H312 V206 C312,290 180,363 180,363 Z" class="region-bg region-red" />
+                  <text x="252" y="264" class="region-hint" text-anchor="middle">II</text>
+                  <g class="region-symbol" aria-hidden="true">
+                    <!-- Rantai (persegi dan lingkaran saling mengait) -->
+                    <circle cx="246" cy="260" r="32" stroke="#D99A2B" stroke-width="4" stroke-dasharray="10 6" fill="none"/>
+                    <rect x="216" y="250" width="18" height="18" rx="3" fill="#B3261E" stroke="#FAF6EF" stroke-width="3"/>
+                    <circle cx="246" cy="259" r="10" fill="#2B2622" stroke="#D99A2B" stroke-width="3"/>
+                    <rect x="258" y="250" width="18" height="18" rx="3" fill="#B3261E" stroke="#FAF6EF" stroke-width="3"/>
+                    <circle cx="246" cy="230" r="8" fill="#2B2622" stroke="#D99A2B" stroke-width="2.5"/>
+                    <circle cx="246" cy="288" r="8" fill="#2B2622" stroke="#D99A2B" stroke-width="2.5"/>
+                  </g>
+                </g>
+
+                <!-- Garis Khatulistiwa & Garis Pemisah -->
+                <line x1="44" y1="180" x2="316" y2="180" stroke="#2B2622" stroke-width="6" />
+                <line x1="180" y1="32" x2="180" y2="368" stroke="#2B2622" stroke-width="3" />
+
+                <!-- TENGAH: Sila 1 (Bintang Emas, latar cokelat arang saat terbuka) -->
+                <g class="shield-region" id="shieldRegion1" data-sila="1" tabindex="0" role="button" aria-label="Sila 1: Bintang di tengah perisai">
+                  <path d="M132,132 H228 V200 C228,225 180,244 180,244 C180,244 132,225 132,200 Z" class="region-bg region-ink" stroke="#2B2622" stroke-width="3" />
+                  <text x="180" y="194" class="region-hint" text-anchor="middle">I</text>
+                  <g class="region-symbol" aria-hidden="true">
+                    <!-- Bintang Emas Bersudut Lima -->
+                    <polygon points="180,152 187,172 208,174 192,188 197,208 180,197 163,208 168,188 152,174 173,172" fill="#D99A2B" stroke="#FAF6EF" stroke-width="2" stroke-linejoin="round"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="perisai-legend" aria-label="Posisi simbol pada perisai">
+              <span>Tengah: Bintang</span>
+              <span>Kiri Atas: Banteng</span>
+              <span>Kanan Atas: Beringin</span>
+              <span>Kiri Bawah: Padi-Kapas</span>
+              <span>Kanan Bawah: Rantai</span>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Ruang Tantangan 5 Sila & Kartu Janji -->
+          <div class="perisai-workspace reveal">
+            <!-- Navigasi Tantangan Sila 1 - 5 -->
+            <div class="challenge-tabs" id="challengeTabs" role="tablist" aria-label="Pilih tantangan sila"></div>
+
+            <!-- Kontainer Tantangan Aktif -->
+            <div class="challenge-panel" id="challengePanel" role="tabpanel" aria-live="polite">
+              <div class="challenge-meta">
+                <span class="challenge-tag" id="challengeTag">Sila 1 · Tengah Perisai</span>
+                <span class="challenge-state" id="challengeStateLabel">Belum selesai</span>
+              </div>
+              <h3 class="challenge-title" id="challengeTitle">Ketuhanan Yang Maha Esa</h3>
+              <p class="challenge-prompt" id="challengePrompt"></p>
+
+              <!-- Isi interaksi khusus tiap sila dirender oleh main.js -->
+              <div id="challengeBody" class="challenge-body"></div>
+
+              <!-- Umpan balik ramah & penjelasan -->
+              <div class="challenge-feedback" id="challengeFeedback" hidden aria-live="polite">
+                <strong id="challengeFeedbackTitle"></strong>
+                <p id="challengeFeedbackText"></p>
+              </div>
+
+              <div class="challenge-footer">
+                <button type="button" class="btn btn-outline" id="challengePrevBtn">&larr; Sila Sebelumnya</button>
+                <button type="button" class="btn btn-primary" id="challengeNextBtn">Sila Berikutnya &rarr;</button>
+              </div>
+            </div>
+
+            <!-- Panel Akhir: Formulir & Kartu Janji Pancasilaku (Muncul setelah 5/5 selesai) -->
+            <section class="promise-section" id="promiseSection" hidden aria-live="polite">
+              <div class="promise-banner">
+                <strong>Selamat, Perisai Pancasila sudah utuh!</strong>
+                <p>Kelima simbol telah menempati posisinya. Sebagai penutup, tuliskan namamu dan satu janji kecil yang ingin kamu jaga mulai hari ini.</p>
+              </div>
+
+              <form id="promiseForm" class="promise-form" novalidate>
+                <div class="form-field">
+                  <label for="visitorNameInput">Nama Kamu</label>
+                  <input type="text" id="visitorNameInput" name="visitorName" placeholder="Contoh: Nadia Pratama" maxlength="60" required />
+                </div>
+
+                <div class="form-field">
+                  <label for="visitorPromiseInput">Satu Janji Kecil</label>
+                  <textarea id="visitorPromiseInput" name="visitorPromise" rows="3" placeholder="Contoh: Saya berjanji mendengarkan pendapat teman tanpa memotong pembicaraan." maxlength="220" required></textarea>
+                </div>
+
+                <div class="promise-suggestions" id="promiseSuggestions">
+                  <span class="suggestions-label">Atau pilih contoh janji:</span>
+                  <div class="suggestion-buttons" id="suggestionButtons"></div>
+                </div>
+
+                <p class="form-error" id="promiseFormError" hidden role="alert"></p>
+
+                <button type="submit" class="btn btn-primary">Buat Kartu Janji Pancasilaku</button>
+              </form>
+
+              <!-- Kartu Janji Pancasilaku -->
+              <div class="promise-card-wrap" id="promiseCardWrap" hidden>
+                <article class="promise-card" id="promiseCard" aria-label="Kartu Janji Pancasilaku">
+                  <div class="pc-header">
+                    <div>
+                      <span class="pc-kicker">Kartu Komitmen Pribadi</span>
+                      <h3>Janji Pancasilaku</h3>
+                    </div>
+                    <svg viewBox="0 0 120 132" width="68" height="75" aria-hidden="true">
+                      <path d="M12,10 H108 V68 C108,98 60,122 60,122 C60,122 12,98 12,68 Z" fill="#FAF6EF" stroke="#2B2622" stroke-width="3"/>
+                      <path d="M14,12 H60 V60 H14 Z" fill="#B3261E"/>
+                      <path d="M60,12 H106 V60 H60 Z" fill="#FAF6EF"/>
+                      <path d="M14,60 H60 V119 C60,119 14,96 14,68 Z" fill="#FAF6EF"/>
+                      <path d="M60,60 H106 V68 C106,96 60,119 60,119 Z" fill="#B3261E"/>
+                      <line x1="12" y1="60" x2="108" y2="60" stroke="#2B2622" stroke-width="3"/>
+                      <line x1="60" y1="10" x2="60" y2="122" stroke="#2B2622" stroke-width="2"/>
+                      <rect x="44" y="44" width="32" height="32" fill="#2B2622" stroke="#FAF6EF" stroke-width="2"/>
+                      <polygon points="60,49 63,56 71,57 65,62 67,70 60,66 53,70 55,62 49,57 57,56" fill="#D99A2B"/>
+                    </svg>
+                  </div>
+
+                  <div class="pc-body">
+                    <p class="pc-statement">Saya, <strong id="pcName"></strong>, berjanji untuk mengamalkan nilai Pancasila melalui langkah sederhana:</p>
+                    <blockquote class="pc-quote" id="pcPromise"></blockquote>
+                  </div>
+
+                  <div class="pc-footer">
+                    <span>Perisai Pancasila Lengkap (5/5 Sila)</span>
+                    <time id="pcDate"></time>
+                  </div>
+                </article>
+
+                <div class="promise-card-actions no-print">
+                  <button type="button" class="btn btn-outline" id="editPromiseBtn">Ubah Nama / Janji</button>
+                  <button type="button" class="btn btn-primary" id="printPromiseBtn">Cetak / Simpan Kartu</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         03 · ANATOMI GARUDA PANCASILA
+         ========================================================= -->
+    <section id="garuda" class="section section-alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-index">03 · Lambang Negara</div>
+          <h2 class="section-title">Bedah Simbol <em>Garuda Pancasila</em></h2>
+          <p class="section-subtitle">
+            Setiap helai bulu, perisai, dan pita pada lambang negara menyimpan catatan sejarah kemerdekaan. Ketuk nomor pada gambar atau pilih bagian di bawahnya.
+          </p>
+        </div>
+
+        <div class="garuda-layout">
+          <div class="garuda-stage reveal">
+            <div class="garuda-svg-wrap" id="garudaSvgWrap">
+              <svg viewBox="0 0 500 500" class="garuda-svg" role="img" aria-label="Ilustrasi interaktif Garuda Pancasila dengan enam titik penjelasan">
+                <defs>
+                  <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#E7B34B" />
+                    <stop offset="100%" stop-color="#B97D19" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Sayap Kiri & Kanan (17 helai) -->
+                <g class="garuda-part" data-part="sayap">
+                  <path d="M210,195 C155,130 95,108 42,126 C62,146 78,158 98,166 C65,166 44,174 34,186 C64,195 86,202 108,205 C76,212 58,220 48,233 C82,238 112,238 140,235 C110,247 92,258 84,270 C122,272 158,262 195,244 Z" fill="url(#goldGrad)" stroke="#2B2622" stroke-width="1.8"/>
+                  <path d="M290,195 C345,130 405,108 458,126 C438,146 422,158 402,166 C435,166 456,174 466,186 C436,195 414,202 392,205 C424,212 442,220 452,233 C418,238 388,238 360,235 C390,247 408,258 416,270 C378,272 342,262 305,244 Z" fill="url(#goldGrad)" stroke="#2B2622" stroke-width="1.8"/>
+                </g>
+
+                <!-- Leher & Kepala (45 helai) -->
+                <g class="garuda-part" data-part="leher">
+                  <path d="M228,175 C225,135 230,98 242,82 C252,70 272,72 284,84 C274,88 269,93 268,99 C277,100 282,106 286,113 C275,115 268,122 269,134 C271,149 273,163 272,175 Z" fill="url(#goldGrad)" stroke="#2B2622" stroke-width="1.8"/>
+                  <circle cx="258" cy="96" r="3.2" fill="#2B2622" />
+                </g>
+
+                <!-- Pangkal Ekor (19 helai) -->
+                <g class="garuda-part" data-part="pangkal-ekor">
+                  <path d="M214,310 L286,310 L294,344 C265,352 235,352 206,344 Z" fill="url(#goldGrad)" stroke="#2B2622" stroke-width="1.8"/>
+                </g>
+
+                <!-- Ekor (8 helai) -->
+                <g class="garuda-part" data-part="ekor">
+                  <path d="M214,346 L202,420 L220,414 L232,430 L250,418 L268,430 L280,414 L298,420 L286,346 Z" fill="url(#goldGrad)" stroke="#2B2622" stroke-width="1.8"/>
+                </g>
+
+                <!-- Perisai Resmi (Posisi dilihat dari pengunjung) -->
+                <g class="garuda-part" data-part="perisai">
+                  <path d="M192,176 L308,176 L308,255 C308,296 250,322 250,322 C250,322 192,296 192,255 Z" fill="#FAF6EF" stroke="#2B2622" stroke-width="3.5"/>
+                  <!-- Kiri Atas: Merah (Banteng) -->
+                  <path d="M195,179 H250 V242 H195 Z" fill="#B3261E"/>
+                  <!-- Kanan Atas: Putih/Krem (Beringin) -->
+                  <path d="M250,179 H305 V242 H250 Z" fill="#FAF6EF"/>
+                  <!-- Kiri Bawah: Putih/Krem (Padi Kapas) -->
+                  <path d="M195,242 H250 V317 C250,317 195,293 195,255 Z" fill="#FAF6EF"/>
+                  <!-- Kanan Bawah: Merah (Rantai) -->
+                  <path d="M250,242 H305 V255 C305,293 250,317 250,317 Z" fill="#B3261E"/>
+                  <!-- Garis Khatulistiwa -->
+                  <line x1="194" y1="242" x2="306" y2="242" stroke="#2B2622" stroke-width="4.5"/>
+                  <line x1="250" y1="178" x2="250" y2="318" stroke="#2B2622" stroke-width="2.5"/>
+                  <!-- Mini motif tiap kuadran -->
+                  <circle cx="222" cy="210" r="9" fill="#2B2622"/>
+                  <circle cx="277" cy="210" r="10" fill="#2F6B4F"/>
+                  <path d="M214,276 Q223,262 232,276" stroke="#D99A2B" stroke-width="3.5" fill="none"/>
+                  <circle cx="277" cy="274" r="9" fill="none" stroke="#D99A2B" stroke-width="3.5"/>
+                  <!-- Perisai Tengah: Hitam/Arang + Bintang -->
+                  <rect x="228" y="220" width="44" height="44" rx="4" fill="#2B2622" stroke="#FAF6EF" stroke-width="2"/>
+                  <polygon points="250,226 254.2,236.5 265.5,237.3 256.8,244.6 259.6,255.6 250,249.6 240.4,255.6 243.2,244.6 234.5,237.3 245.8,236.5" fill="#D99A2B"/>
+                </g>
+
+                <!-- Pita Bhinneka Tunggal Ika -->
+                <g class="garuda-part" data-part="pita">
+                  <path d="M122,364 Q250,398 378,364 L390,388 Q250,425 110,388 Z" fill="#FAF6EF" stroke="#2B2622" stroke-width="2"/>
+                  <text x="250" y="395" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#2B2622" letter-spacing="1">BHINNEKA TUNGGAL IKA</text>
+                </g>
+              </svg>
+
+              <div class="hotspot-layer" id="hotspotLayer"></div>
+            </div>
+
+            <div class="hotspot-pills" id="hotspotPills" role="tablist" aria-label="Pilih bagian Garuda Pancasila"></div>
+          </div>
+
+          <aside class="garuda-panel reveal" id="garudaPanel" aria-live="polite">
+            <div class="panel-badge" id="garudaBadge">Tanggal 17</div>
+            <h3 class="panel-title" id="garudaTitle">Sayap Garuda — 17 Helai Bulu</h3>
+            <p class="panel-summary" id="garudaSummary"></p>
+            <p class="panel-detail" id="garudaDetail"></p>
+
+            <div class="garuda-counter-box">
+              <div class="counter-item"><span>17</span><small>Sayap</small></div>
+              <div class="counter-item"><span>8</span><small>Ekor</small></div>
+              <div class="counter-item"><span>19</span><small>Pangkal</small></div>
+              <div class="counter-item"><span>45</span><small>Leher</small></div>
+            </div>
+
+            <div class="panel-nav">
+              <button type="button" class="btn btn-outline" id="garudaPrevBtn">&larr; Sebelumnya</button>
+              <button type="button" class="btn btn-outline" id="garudaNextBtn">Berikutnya &rarr;</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         04 · EKSPLORASI LIMA SILA
+         ========================================================= -->
+    <section id="lima-sila" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-index">04 · Makna &amp; Nilai</div>
+          <h2 class="section-title">Mengenal <em>Lima Sila</em> Lebih Dekat</h2>
+          <p class="section-subtitle">
+            Pilih setiap sila untuk membaca arti lambang, nilai utamanya, serta contoh penerapannya di keluarga, sekolah, dan masyarakat.
+          </p>
+        </div>
+
+        <div class="sila-stage reveal">
+          <div class="sila-selector" id="silaSelector" role="tablist" aria-label="Pilih Sila Pancasila"></div>
+
+          <div class="sila-content-panel" id="silaContentPanel" role="tabpanel" aria-live="polite">
+            <div class="sila-visual-col">
+              <div class="sila-emblem-frame" id="silaEmblemRing">
+                <div class="sila-emblem-svg" id="silaEmblemSvg"></div>
+              </div>
+              <div class="sila-symbol-caption">
+                <span class="caption-label">Lambang Sila</span>
+                <strong id="silaSymbolName">Bintang Emas Bersudut Lima</strong>
+              </div>
+            </div>
+
+            <div class="sila-info-col">
+              <div class="sila-head">
+                <span class="sila-number-badge" id="silaNumberBadge">Sila Ke-1</span>
+                <h3 class="sila-bunyi" id="silaBunyi">Ketuhanan Yang Maha Esa</h3>
+              </div>
+
+              <p class="sila-makna" id="silaMakna"></p>
+
+              <div class="sila-values-block">
+                <h4>Nilai yang Terkandung</h4>
+                <ul class="sila-values-list" id="silaValuesGrid"></ul>
+              </div>
+
+              <div class="sila-practice-block">
+                <div class="practice-head">
+                  <h4>Contoh di Kehidupan Sehari-hari</h4>
+                  <div class="context-tabs" id="contextTabs" role="tablist" aria-label="Pilih lingkungan penerapan">
+                    <button type="button" class="ctx-tab active" data-ctx="keluarga" role="tab" aria-selected="true">Keluarga</button>
+                    <button type="button" class="ctx-tab" data-ctx="sekolah" role="tab" aria-selected="false">Sekolah</button>
+                    <button type="button" class="ctx-tab" data-ctx="masyarakat" role="tab" aria-selected="false">Masyarakat</button>
+                  </div>
+                </div>
+                <p class="practice-text" id="silaPracticeText"></p>
+              </div>
+
+              <div class="sila-stage-footer">
+                <button type="button" class="btn btn-outline" id="silaPrevBtn">&larr; Sebelumnya</button>
+                <span class="sila-step-indicator" id="silaStepIndicator">1 / 5</span>
+                <button type="button" class="btn btn-primary" id="silaNextBtn">Berikutnya &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         05 · LINIMASA SEJARAH LAHIRNYA PANCASILA
+         ========================================================= -->
+    <section id="sejarah" class="section section-alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-index">05 · Jejak 1945</div>
+          <h2 class="section-title">Linimasa <em>Lahirnya Pancasila</em></h2>
+          <p class="section-subtitle">
+            Pancasila dirumuskan melalui diskusi panjang dan kompromi para pendiri bangsa sejak sidang BPUPKI hingga disahkan oleh PPKI.
+          </p>
+        </div>
+
+        <div class="timeline-wrapper reveal">
+          <div class="timeline-track" id="timelineTrack" role="tablist" aria-label="Tonggak sejarah Pancasila"></div>
+
+          <article class="timeline-detail-card" id="timelineDetailCard" aria-live="polite">
+            <div class="td-meta">
+              <span class="td-date" id="tdDate">29 Mei 1945</span>
+              <span class="td-phase" id="tdPhase">Sidang Pertama BPUPKI</span>
+            </div>
+            <h3 class="td-title" id="tdTitle"></h3>
+            <p class="td-figure">Tokoh: <strong id="tdFigure"></strong></p>
+            <p class="td-summary" id="tdSummary"></p>
+            <blockquote class="td-quote" id="tdQuote"></blockquote>
+            <div class="td-significance">
+              <span>Makna Sejarah</span>
+              <p id="tdSignificance"></p>
+            </div>
+            <div class="td-controls">
+              <button type="button" class="btn btn-outline" id="tlPrevBtn">&larr; Peristiwa Sebelumnya</button>
+              <button type="button" class="btn btn-outline" id="tlNextBtn">Peristiwa Berikutnya &rarr;</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         06 · KUIS PEMAHAMAN
+         ========================================================= -->
+    <section id="kuis" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-index">06 · Uji Pemahaman</div>
+          <h2 class="section-title">Kuis <em>Refleksi Pancasila</em></h2>
+          <p class="section-subtitle">
+            Jawab enam pertanyaan singkat berikut untuk melihat pemahamanmu tentang simbol, sejarah, dan penerapan nilai Pancasila.
+          </p>
+        </div>
+
+        <div class="quiz-shell reveal" id="quizShell">
+          <div id="quizActiveView">
+            <div class="quiz-top-bar">
+              <span class="quiz-counter" id="quizCounter">Pertanyaan 1 dari 6</span>
+              <div class="quiz-progress-bar" aria-hidden="true">
+                <div class="quiz-progress-fill" id="quizProgressFill"></div>
+              </div>
+            </div>
+
+            <h3 class="quiz-question" id="quizQuestion"></h3>
+            <div class="quiz-options" id="quizOptions" role="radiogroup" aria-label="Pilihan jawaban kuis"></div>
+
+            <div class="quiz-feedback" id="quizFeedback" hidden aria-live="polite">
+              <strong id="quizFeedbackTitle"></strong>
+              <p id="quizFeedbackText"></p>
+            </div>
+
+            <div class="quiz-actions">
+              <button type="button" class="btn btn-primary" id="quizNextBtn" disabled>Lanjut &rarr;</button>
+            </div>
+          </div>
+
+          <div id="quizResultView" class="quiz-result" hidden aria-live="polite">
+            <div class="result-badge" id="resultBadge">Skor Akhir</div>
+            <h3 class="result-score" id="resultScore">0 / 6</h3>
+            <p class="result-message" id="resultMessage"></p>
+            <div class="result-actions">
+              <button type="button" class="btn btn-primary" id="quizRetryBtn">Ulangi Kuis</button>
+              <a href="#bangun-perisai" class="btn btn-secondary">Kembali ke Perisai</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div>
+        <strong>Pancasila — Belajar Bermakna dari Lima Sila</strong>
+        <p>Media edukasi interaktif untuk anak-anak, pelajar, pendidik, dan masyarakat umum.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#pengantar">Pengantar</a>
+        <a href="#bangun-perisai">Bangun Perisai</a>
+        <a href="#garuda">Garuda</a>
+        <a href="#lima-sila">Lima Sila</a>
+        <a href="#sejarah">Sejarah</a>
+        <a href="#kuis">Kuis</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
