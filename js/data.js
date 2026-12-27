@@ -1,9 +1,3 @@
-/**
- * Data edukasi terstruktur untuk Website Interaktif Pancasila.
- * Seluruh konten tantangan "Bangun Perisai Pancasila", Garuda, Lima Sila,
- * Linimasa Sejarah, dan Kuis disimpan di sini agar mudah dipelihara.
- */
-
 window.PANCASILA_DATA = {
   perisaiChallenges: {
     promiseSuggestions: [

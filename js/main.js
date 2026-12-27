@@ -1,9 +1,3 @@
-/**
- * Logika interaktif utama untuk Website Edukasi Pancasila.
- * Mengelola Bangun Perisai Pancasila (5 tantangan & Kartu Janji Pancasilaku),
- * progres belajar, pengantar visual, hotspot Garuda, Lima Sila, linimasa, dan kuis.
- */
-
 (function () {
   "use strict";
 
@@ -12,9 +6,6 @@
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ========================================================================
-     1. STATE & PELACAK PROGRES
-     ======================================================================== */
   const state = {
     perisaiUnlocked: new Set(),
     activeChallengeIdx: 0,
@@ -136,9 +127,6 @@
     });
   }
 
-  /* ========================================================================
-     2. NAVIGASI, MENU SELULER & SCROLL SPY
-     ======================================================================== */
   function initNavigation() {
     const menuBtn = document.getElementById("menuToggleBtn");
     const drawer = document.getElementById("mobileDrawer");
@@ -193,9 +181,6 @@
     }
   }
 
-  /* ========================================================================
-     3. PEMUTAR PENGANTAR VISUAL
-     ======================================================================== */
   function initVideoPlayer() {
     const frame = document.getElementById("videoFrame");
     const video = document.getElementById("introVideo");
@@ -362,9 +347,6 @@
     syncPlayUI(false);
   }
 
-  /* ========================================================================
-     4. FITUR UTAMA: BANGUN PERISAI PANCASILA & KARTU JANJI PANCASILAKU
-     ======================================================================== */
   function initPerisaiBuilder() {
     const challenges = DATA.perisaiChallenges.challenges;
     const tabsWrap = document.getElementById("challengeTabs");
@@ -449,7 +431,6 @@
       syncShieldVisuals();
     };
 
-    /* --- Render per tipe tantangan --- */
     const renderSila1 = (ch) => {
       ch.options.forEach((opt) => {
         const btn = document.createElement("button");
@@ -881,7 +862,6 @@
       syncShieldVisuals();
     };
 
-    // Buat tab Sila 1 - 5 dengan navigasi keyboard panah
     challenges.forEach((ch, idx) => {
       const tab = document.createElement("button");
       tab.type = "button";
@@ -896,7 +876,6 @@
       tabsWrap.appendChild(tab);
     });
 
-    // Klik atau Enter/Space langsung pada bagian perisai SVG
     challenges.forEach((ch, idx) => {
       const region = document.getElementById(`shieldRegion${ch.sila}`);
       if (!region) return;
@@ -912,7 +891,6 @@
     prevBtn?.addEventListener("click", () => selectChallenge(state.activeChallengeIdx - 1));
     nextBtn?.addEventListener("click", () => selectChallenge(state.activeChallengeIdx + 1));
 
-    // Saran janji & Formulir Kartu Janji Pancasilaku
     if (suggestionButtons && promiseInput) {
       DATA.perisaiChallenges.promiseSuggestions.forEach((text) => {
         const sBtn = document.createElement("button");
@@ -968,9 +946,6 @@
     selectChallenge(0);
   }
 
-  /* ========================================================================
-     5. EKSPLORASI GARUDA PANCASILA HOTSPOT
-     ======================================================================== */
   function initGarudaExplorer() {
     const hotspotLayer = document.getElementById("hotspotLayer");
     const pillsWrap = document.getElementById("hotspotPills");
@@ -1050,50 +1025,9 @@
     selectHotspot(0);
   }
 
-  /* ========================================================================
-     6. EKSPLORASI LIMA SILA
-     ======================================================================== */
   function getSilaEmblemSvg(silaNumber) {
-    switch (silaNumber) {
-      case 1:
-        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <polygon points="60,12 73,43 107,46 81,69 89,102 60,84 31,102 39,69 13,46 47,43" fill="#D99A2B" stroke="#2B2622" stroke-width="2.5" stroke-linejoin="round"/>
-        </svg>`;
-      case 2:
-        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <circle cx="60" cy="60" r="38" stroke="#D99A2B" stroke-width="4" stroke-dasharray="12 8"/>
-          <rect x="24" y="48" width="22" height="22" rx="4" stroke="#FAF6EF" stroke-width="4" fill="#B3261E"/>
-          <circle cx="60" cy="59" r="12" stroke="#D99A2B" stroke-width="4" fill="#2B2622"/>
-          <rect x="74" y="48" width="22" height="22" rx="4" stroke="#FAF6EF" stroke-width="4" fill="#B3261E"/>
-          <circle cx="60" cy="24" r="10" stroke="#D99A2B" stroke-width="3.5" fill="#2B2622"/>
-          <circle cx="60" cy="95" r="10" stroke="#D99A2B" stroke-width="3.5" fill="#2B2622"/>
-        </svg>`;
-      case 3:
-        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <path d="M60,18 C34,18 18,36 22,58 C18,70 28,80 44,78 H76 C92,80 102,70 98,58 C102,36 86,18 60,18 Z" fill="#2F6B4F" stroke="#2B2622" stroke-width="2.5"/>
-          <path d="M54,72 V104 M66,72 V104 M42,76 L40,98 M78,76 L80,98" stroke="#2B2622" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M35,104 H85" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round"/>
-        </svg>`;
-      case 4:
-        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <path d="M20,26 C18,46 28,58 40,60 L44,88 C44,98 76,98 76,88 L80,60 C92,58 102,46 100,26 C92,38 82,42 74,40 H46 C38,42 28,38 20,26 Z" fill="#2B2622" stroke="#B3261E" stroke-width="3" stroke-linejoin="round"/>
-          <circle cx="48" cy="60" r="3.5" fill="#FAF6EF"/>
-          <circle cx="72" cy="60" r="3.5" fill="#FAF6EF"/>
-          <path d="M52,82 Q60,88 68,82" stroke="#D99A2B" stroke-width="3" stroke-linecap="round"/>
-        </svg>`;
-      case 5:
-      default:
-        return `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <path d="M38,98 C30,72 32,42 48,22" stroke="#D99A2B" stroke-width="4" stroke-linecap="round"/>
-          <ellipse cx="34" cy="40" rx="6" ry="4" transform="rotate(-30 34 40)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
-          <ellipse cx="31" cy="54" rx="6" ry="4" transform="rotate(-25 31 54)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
-          <ellipse cx="32" cy="68" rx="6" ry="4" transform="rotate(-15 32 68)" fill="#D99A2B" stroke="#2B2622" stroke-width="1"/>
-          <path d="M82,98 C90,72 88,42 72,22" stroke="#2F6B4F" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="84" cy="40" r="8" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.5"/>
-          <circle cx="87" cy="57" r="8" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.5"/>
-          <circle cx="84" cy="74" r="8" fill="#FAF6EF" stroke="#2F6B4F" stroke-width="2.5"/>
-        </svg>`;
-    }
+    const n = [1, 2, 3, 4, 5].includes(silaNumber) ? silaNumber : 1;
+    return `<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pancasila-emblem-${n}" width="120" height="120"/></svg>`;
   }
 
   function initSilaExplorer() {
@@ -1191,9 +1125,6 @@
     selectSila(0);
   }
 
-  /* ========================================================================
-     7. LINIMASA SEJARAH
-     ======================================================================== */
   function initTimeline() {
     const track = document.getElementById("timelineTrack");
     const dateEl = document.getElementById("tdDate");
@@ -1247,9 +1178,6 @@
     selectEvent(0);
   }
 
-  /* ========================================================================
-     8. KUIS INTERAKTIF
-     ======================================================================== */
   function initQuiz() {
     const activeView = document.getElementById("quizActiveView");
     const resultView = document.getElementById("quizResultView");
@@ -1371,9 +1299,6 @@
     renderQuestion();
   }
 
-  /* ========================================================================
-     9. ANIMASI REVEAL YANG RINGAN
-     ======================================================================== */
   function initScrollAnimations() {
     const reveals = document.querySelectorAll(".reveal");
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
@@ -1395,9 +1320,6 @@
     reveals.forEach((el) => revealObserver.observe(el));
   }
 
-  /* ========================================================================
-     INISIALISASI
-     ======================================================================== */
   document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initProgressPopover();

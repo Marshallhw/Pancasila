@@ -1,29 +1,19 @@
-/* ==========================================================================
-   Pancasila — Tata Letak Editorial Swiss & Sistem Warna Kertas Nusantara
-   70% Latar (#FAF6EF) · 20% Teks (#2B2622) · 10% Aksen (#B3261E, #D99A2B, #2F6B4F)
-   Tanpa efek kaca, tanpa glow, tanpa gradasi ungu-biru, minimal teks 16px, target ketuk >= 44px.
-   ========================================================================== */
-
 :root {
-  /* Variabel Warna Resmi */
   --bg-paper: #FAF6EF;
   --bg-paper-alt: #F3ECE0;
   --bg-surface: #FFFFFF;
   --text-ink: #2B2622;
   --text-muted: #5C534A;
   --accent-red: #B3261E;
-  --accent-gold: #D99A2B;
+  --accent-gold: #fab53d;
   --accent-green: #2F6B4F;
 
-  /* Garis & Batas Swiss */
   --hairline: rgba(43, 38, 34, 0.16);
   --hairline-strong: rgba(43, 38, 34, 0.32);
 
-  /* Tipografi */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
 
-  /* Tata Ruang & Ritme */
   --radius-sm: 6px;
   --radius-md: 12px;
   --header-height: 72px;
@@ -106,10 +96,6 @@ a {
   width: min(1160px, 100% - 32px);
   margin-inline: auto;
 }
-
-/* ==========================================================================
-   HEADER & PENANDA PROGRES
-   ========================================================================== */
 
 .site-header {
   position: sticky;
@@ -259,7 +245,6 @@ a {
   background: var(--accent-gold);
 }
 
-/* Popover Rincian Progres */
 .progress-popover {
   position: absolute;
   right: 16px;
@@ -342,7 +327,6 @@ a {
   box-shadow: inset 0 0 0 3px var(--bg-surface);
 }
 
-/* Menu Seluler */
 .mobile-drawer {
   position: fixed;
   inset: var(--header-height) 0 0 0;
@@ -371,10 +355,6 @@ a {
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
 }
-
-/* ==========================================================================
-   TIPOGRAFI & TOMBOL BERSAMA
-   ========================================================================== */
 
 .section,
 .hero-section {
@@ -480,10 +460,6 @@ a {
   background: var(--bg-paper-alt);
 }
 
-/* ==========================================================================
-   01 · HERO & PEMUTAR VISUAL
-   ========================================================================== */
-
 .hero-section {
   padding: 44px 0 64px;
   background: var(--bg-paper);
@@ -544,7 +520,6 @@ a {
   color: var(--text-muted);
 }
 
-/* Pemutar Pengantar Visual */
 .video-frame {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -770,10 +745,6 @@ a {
   margin-bottom: 0;
 }
 
-/* ==========================================================================
-   02 · FITUR UTAMA: BANGUN PERISAI PANCASILA
-   ========================================================================== */
-
 .perisai-layout {
   display: grid;
   gap: 32px;
@@ -871,7 +842,6 @@ a {
   color: var(--text-muted);
 }
 
-/* Ruang Tantangan */
 .challenge-tabs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
@@ -968,7 +938,6 @@ a {
   margin-bottom: 20px;
 }
 
-/* Pilihan Sila 1 & umum */
 .choice-btn {
   width: 100%;
   min-height: 48px;
@@ -995,7 +964,6 @@ a {
   background: rgba(179, 38, 30, 0.08);
 }
 
-/* Sila 2: Rantai Visual */
 .chain-visual {
   display: flex;
   align-items: center;
@@ -1053,7 +1021,6 @@ a {
   gap: 10px;
 }
 
-/* Sila 3: Akar Beringin (Seret atau Ketuk) */
 .roots-dropzone {
   padding: 16px;
   border: 2px dashed var(--hairline-strong);
@@ -1103,7 +1070,6 @@ a {
   flex: 1 1 240px;
 }
 
-/* Sila 4: Musyawarah Kelas */
 .voices-list {
   display: grid;
   gap: 10px;
@@ -1147,7 +1113,6 @@ a {
   border-top: 1px solid var(--hairline);
 }
 
-/* Sila 5: Distribusi Padi & Kapas */
 .dist-stock-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1218,7 +1183,6 @@ a {
   gap: 10px;
 }
 
-/* Umpan Balik Tantangan */
 .challenge-feedback {
   padding: 16px;
   border-radius: var(--radius-sm);
@@ -1253,7 +1217,6 @@ a {
   border-top: 1px solid var(--hairline);
 }
 
-/* Formulir & Kartu Janji Pancasilaku */
 .promise-section {
   margin-top: 24px;
   padding: 24px;
@@ -1402,10 +1365,6 @@ a {
   margin-top: 16px;
 }
 
-/* ==========================================================================
-   03 · ANATOMI GARUDA PANCASILA
-   ========================================================================== */
-
 .garuda-layout {
   display: grid;
   gap: 28px;
@@ -1444,7 +1403,6 @@ a {
   pointer-events: none;
 }
 
-/* Target ketuk 44x44px transparan, titik visual 30x30px di tengah */
 .hotspot-dot {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -1575,10 +1533,6 @@ a {
   padding-top: 16px;
 }
 
-/* ==========================================================================
-   04 · EKSPLORASI LIMA SILA (EDITORIAL SWISS)
-   ========================================================================== */
-
 .sila-stage {
   display: grid;
   gap: 24px;
@@ -1706,7 +1660,6 @@ a {
   color: var(--accent-red);
 }
 
-/* Daftar nilai bernomor ala editorial (bukan kartu kotak seragam) */
 .sila-values-list {
   list-style: none;
   margin: 0 0 22px;
@@ -1790,10 +1743,6 @@ a {
   font-weight: 700;
   white-space: nowrap;
 }
-
-/* ==========================================================================
-   05 · LINIMASA SEJARAH
-   ========================================================================== */
 
 .timeline-track {
   display: grid;
@@ -1912,10 +1861,6 @@ a {
   border-top: 1px solid var(--hairline);
   padding-top: 16px;
 }
-
-/* ==========================================================================
-   06 · KUIS PEMAHAMAN
-   ========================================================================== */
 
 .quiz-shell {
   max-width: 780px;
@@ -2073,15 +2018,11 @@ a {
   gap: 12px;
 }
 
-/* ==========================================================================
-   FOOTER
-   ========================================================================== */
-
 .site-footer {
-  background: var(--bg-paper-alt);
-  color: var(--text-muted);
+  background: #27010a;
+  color: var(--accent-gold);
   border-top: 1px solid var(--hairline-strong);
-  padding: 36px 0;
+  padding: 30px 0;
 }
 
 .footer-inner {
@@ -2091,11 +2032,19 @@ a {
 }
 
 .footer-inner strong {
-  color: var(--text-ink);
+  color: var(--accent-gold);
 }
 
 .footer-inner p {
   margin: 6px 0 0;
+}
+.footer-credit {
+  font-size: 85%;
+  font-weight: bold;
+  margin-top: 40px;
+}
+.footer-credit p{
+  text-align: center;
 }
 
 .footer-links {
@@ -2111,15 +2060,43 @@ a {
   align-items: center;
   font-weight: 500;
 }
+.footer-instagram {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 15px;
+    padding-left: 12%;
 
-.footer-links a:hover {
-  color: var(--accent-red);
-  text-decoration: underline;
 }
 
-/* ==========================================================================
-   ANIMASI BERMAKNA & RESPONSIF
-   ========================================================================== */
+.footer-instagram > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    color: inherit;
+    text-decoration: none;
+}
+
+.footer-instagram img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.footer-instagram > a:hover {
+    color: #d9a94b;
+}
+
+.footer-instagram .icon-credit {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.footer-links a:hover {
+  color: var(--bg-paper-alt);
+  text-decoration: underline;
+}
 
 .reveal {
   opacity: 0;
@@ -2206,10 +2183,6 @@ a {
     justify-content: space-between;
   }
 }
-
-/* ==========================================================================
-   PREFERS REDUCED MOTION & PRINT (KARTU JANJI PANCASILAKU)
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   html {
