@@ -1,8 +1,3 @@
-/**
- * Logika interaktif utama untuk Website Edukasi Pancasila.
- * Mengelola Bangun Perisai Pancasila (5 tantangan & Kartu Janji Pancasilaku),
- * progres belajar, pengantar visual, hotspot Garuda, Lima Sila, linimasa, dan kuis.
- */
 
 (function () {
   "use strict";

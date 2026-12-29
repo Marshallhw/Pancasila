@@ -1,8 +1,4 @@
-/* ==========================================================================
-   Pancasila — Tata Letak Editorial Swiss & Sistem Warna Kertas Nusantara
-   70% Latar (#FAF6EF) · 20% Teks (#2B2622) · 10% Aksen (#B3261E, #D99A2B, #2F6B4F)
-   Tanpa efek kaca, tanpa glow, tanpa gradasi ungu-biru, minimal teks 16px, target ketuk >= 44px.
-   ========================================================================== */
+
 
 :root {
   /* Variabel Warna Resmi */
@@ -3211,7 +3207,7 @@ a {
 }
 
 .footer-links a:hover {
-  color: var(--bg-paper);
+  color: rgb(255, 255, 255);
   text-decoration: underline;
 }
 
@@ -3247,7 +3243,7 @@ a {
 }
 
 .instagram-link:hover {
-  color: var(--bg-paper);
+  color: rgb(255, 255, 255);
   text-decoration: underline;
 }
 
