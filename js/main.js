@@ -296,16 +296,19 @@
     if (!video || !frame) return;
 
     video.muted = true;
+    let userToggledMute = false;
     const hasVideoSource = Boolean(video.querySelector("source")?.getAttribute("src"));
 
     const storyboardSlides = [
-      { step: "Bab 1 / 4", title: "PANCASILA", desc: "Lima Sila dalam Kehidupan Sehari-hari" },
-      { step: "Bab 2 / 4", title: "1. Ketuhanan · 2. Kemanusiaan", desc: "3. Persatuan · 4. Kerakyatan · 5. Keadilan Sosial" },
-      { step: "Bab 3 / 4", title: "Bhinneka Tunggal Ika", desc: "Berbeda-beda tetapi tetap satu jua" },
-      { step: "Bab 4 / 4", title: "Mulai dari Sikap Kecil", desc: "Bangun Perisai Pancasila di bagian berikutnya" }
+      { step: "Bab 01 · Pengantar", title: "PANCASILA", desc: "Memahami Pancasila Lewat Keputusan Nyata" },
+      { step: "Bab 02 · Kompas Moral", title: "Kalibrasi Nurani & Titik Buta", desc: "Prinsip Kritis vs Harmoni · Aturan vs Empati" },
+      { step: "Bab 03–04 · Dilema & Jejaring", title: "Radar 5 Sila & Efek Tersembunyi", desc: "Bagaimana Jika Satu Sila Diabaikan?" },
+      { step: "Bab 05–06 · Perisai & Garuda", title: "Rakit Perisai & Kartu Janji", desc: "Tantangan 5 Sila · Anatomi Garuda 17-8-19-45" },
+      { step: "Bab 07–08 · Sila & Sejarah", title: "Makna Sila & Jejak BPUPKI–PPKI", desc: "29 Mei · 1 Juni · 22 Juni · 18 Agustus 1945" },
+      { step: "Bab 09 · Kuis Refleksi", title: "Uji Pemahamanmu Sekarang", desc: "Buka Kompas Moral · Uji Dilema · Bangun Perisai" }
     ];
 
-    const sbDuration = 16;
+    const sbDuration = 24;
     let sbCurrentTime = 0;
     let sbPlaying = false;
     let sbTimer = null;
@@ -324,7 +327,7 @@
       const iconPause = playBtn?.querySelector(".icon-pause");
       if (iconPlay) iconPlay.hidden = isPlaying;
       if (iconPause) iconPause.hidden = !isPlaying;
-      playBtn?.setAttribute("aria-label", isPlaying ? "Jeda pengantar" : "Putar pengantar");
+      playBtn?.setAttribute("aria-label", isPlaying ? "Jeda video" : "Putar video");
     };
 
     const renderStoryboardAt = (t) => {
@@ -391,6 +394,12 @@
         return;
       }
       if (video.paused || video.ended) {
+        if (!userToggledMute) {
+          video.muted = false;
+          video.volume = 0.75;
+          syncMuteUI();
+        }
+        frame.classList.add("has-started");
         video.play().catch(() => startStoryboard());
       } else {
         video.pause();
@@ -401,6 +410,36 @@
     playBtn?.addEventListener("click", togglePlay);
     video.addEventListener("click", togglePlay);
     sbStage?.addEventListener("click", togglePlay);
+
+    if (hasVideoSource) {
+      video.addEventListener("play", () => {
+        if (sbStage) sbStage.hidden = true;
+        frame.classList.add("has-started");
+        syncPlayUI(true);
+        if (!state.videoExplored) {
+          state.videoExplored = true;
+          updateExplorationProgress();
+        }
+      });
+      video.addEventListener("pause", () => syncPlayUI(false));
+      video.addEventListener("ended", () => syncPlayUI(false));
+      video.addEventListener("loadedmetadata", () => {
+        if (timeDisplay) timeDisplay.textContent = `0:00 / ${formatTime(video.duration)}`;
+        if (fallback) fallback.hidden = true;
+      });
+      video.addEventListener("timeupdate", () => {
+        const dur = video.duration || 16;
+        const pct = (video.currentTime / dur) * 100;
+        if (scrubber) scrubber.value = String(pct);
+        if (timeDisplay) timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(dur)}`;
+      });
+      video.addEventListener("error", () => {
+        if (fallback) fallback.hidden = false;
+      });
+      video.querySelector("source")?.addEventListener("error", () => {
+        if (fallback) fallback.hidden = false;
+      });
+    }
 
     scrubber?.addEventListener("input", () => {
       if (!hasVideoSource) {
@@ -413,6 +452,7 @@
     });
 
     muteBtn?.addEventListener("click", () => {
+      userToggledMute = true;
       video.muted = !video.muted;
       syncMuteUI();
     });
