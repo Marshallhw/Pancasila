@@ -1,3 +1,9 @@
+/**
+ * Logika interaktif utama untuk Website Edukasi Pancasila.
+ * Mengelola Bangun Perisai Pancasila (5 tantangan & Kartu Janji Pancasilaku),
+ * progres belajar, pengantar visual, hotspot Garuda, Lima Sila, linimasa, dan kuis.
+ */
+
 (function () {
   "use strict";
 
@@ -6,7 +12,16 @@
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ========================================================================
+     1. STATE & PELACAK PROGRES
+     ======================================================================== */
   const state = {
+    dilemaCompleted: new Set(),
+    activeDilemaIdx: 0,
+    dilemaStageIdx: 0,
+    dilemaScores: [60, 60, 60, 60, 60],
+    dilemaTrail: [],
+    dilemaChosenInStage: false,
     perisaiUnlocked: new Set(),
     activeChallengeIdx: 0,
     sila1SelectedId: null,
@@ -22,6 +37,9 @@
     videoExplored: false,
     garudaExplored: new Set(["sayap"]),
     silaExplored: new Set([1]),
+    jejaringExplored: new Set(["kasus-banjir"]),
+    activeJejaringCaseIdx: 0,
+    jejaringActiveSilas: new Set([1, 2, 3, 4, 5]),
     timelineExplored: new Set(["t1"]),
     quizCompleted: false,
     activeGarudaIdx: 0,
@@ -40,26 +58,32 @@
     percentText: document.getElementById("progressPercent"),
     ringFill: document.getElementById("progressRingFill"),
     checklist: document.getElementById("progressChecklist"),
+    dilemaCount: document.getElementById("trackDilemaCount"),
     perisaiCount: document.getElementById("trackPerisaiCount"),
     garudaCount: document.getElementById("trackGarudaCount"),
     silaCount: document.getElementById("trackSilaCount"),
+    jejaringCount: document.getElementById("trackJejaringCount"),
     timelineCount: document.getElementById("trackTimelineCount")
   };
 
   function updateExplorationProgress() {
     const totalUnits =
+      DATA.dilemmaScenarios.length +
       DATA.perisaiChallenges.challenges.length +
       1 +
       DATA.garudaHotspots.length +
       DATA.sila.length +
+      DATA.jejaringCases.length +
       DATA.timeline.length +
       1;
 
     const doneUnits =
+      state.dilemaCompleted.size +
       state.perisaiUnlocked.size +
       (state.videoExplored ? 1 : 0) +
       state.garudaExplored.size +
       state.silaExplored.size +
+      state.jejaringExplored.size +
       state.timelineExplored.size +
       (state.quizCompleted ? 1 : 0);
 
@@ -70,6 +94,9 @@
     if (progressEls.percentText) progressEls.percentText.textContent = `${pct}%`;
     if (progressEls.ringFill) progressEls.ringFill.style.strokeDashoffset = String(offset);
 
+    if (progressEls.dilemaCount) {
+      progressEls.dilemaCount.textContent = `${state.dilemaCompleted.size}/${DATA.dilemmaScenarios.length}`;
+    }
     if (progressEls.perisaiCount) {
       progressEls.perisaiCount.textContent = `${state.perisaiUnlocked.size}/5`;
     }
@@ -78,6 +105,9 @@
     }
     if (progressEls.silaCount) {
       progressEls.silaCount.textContent = `${state.silaExplored.size}/${DATA.sila.length}`;
+    }
+    if (progressEls.jejaringCount) {
+      progressEls.jejaringCount.textContent = `${state.jejaringExplored.size}/${DATA.jejaringCases.length}`;
     }
     if (progressEls.timelineCount) {
       progressEls.timelineCount.textContent = `${state.timelineExplored.size}/${DATA.timeline.length}`;
@@ -88,10 +118,12 @@
       if (li) li.classList.toggle("completed", isDone);
     };
 
+    markItem("dilema", state.dilemaCompleted.size === DATA.dilemmaScenarios.length);
     markItem("perisai", state.perisaiUnlocked.size === 5);
     markItem("video", state.videoExplored);
     markItem("garuda", state.garudaExplored.size === DATA.garudaHotspots.length);
     markItem("sila", state.silaExplored.size === DATA.sila.length);
+    markItem("jejaring", state.jejaringExplored.size === DATA.jejaringCases.length);
     markItem("timeline", state.timelineExplored.size === DATA.timeline.length);
     markItem("quiz", state.quizCompleted);
   }
@@ -127,6 +159,9 @@
     });
   }
 
+  /* ========================================================================
+     2. NAVIGASI, MENU SELULER & SCROLL SPY
+     ======================================================================== */
   function initNavigation() {
     const menuBtn = document.getElementById("menuToggleBtn");
     const drawer = document.getElementById("mobileDrawer");
@@ -181,6 +216,9 @@
     }
   }
 
+  /* ========================================================================
+     3. PEMUTAR PENGANTAR VISUAL
+     ======================================================================== */
   function initVideoPlayer() {
     const frame = document.getElementById("videoFrame");
     const video = document.getElementById("introVideo");
@@ -347,6 +385,221 @@
     syncPlayUI(false);
   }
 
+  /* ========================================================================
+     3B. KOMPAS DILEMA NUSANTARA (RADAR 5 SILA)
+     ======================================================================== */
+  function initKompasDilema() {
+    const scenarios = DATA.dilemmaScenarios;
+    const tabsWrap = document.getElementById("dilemmaTabs");
+    const stageTag = document.getElementById("radarStageTag");
+    const userPoly = document.getElementById("radarUserPoly");
+    const scoresList = document.getElementById("radarScoresList");
+    const roleEl = document.getElementById("dilemmaRole");
+    const titleEl = document.getElementById("dilemmaTitle");
+    const introEl = document.getElementById("dilemmaIntro");
+    const playView = document.getElementById("dilemmaPlayView");
+    const summaryView = document.getElementById("dilemmaSummaryView");
+    const babakLabel = document.getElementById("dilemmaBabakLabel");
+    const situationEl = document.getElementById("dilemmaSituation");
+    const choicesWrap = document.getElementById("dilemmaChoices");
+    const impactBox = document.getElementById("dilemmaImpact");
+    const impactText = document.getElementById("dilemmaImpactText");
+    const resetBtn = document.getElementById("dilemmaResetBtn");
+    const nextBtn = document.getElementById("dilemmaNextBtn");
+    const profileTitle = document.getElementById("dilemmaProfileTitle");
+    const profileDesc = document.getElementById("dilemmaProfileDesc");
+    const trailList = document.getElementById("dilemmaTrailList");
+    const replayBtn = document.getElementById("dilemmaReplayBtn");
+
+    if (!tabsWrap || !choicesWrap || !scenarios?.length) return;
+
+    const axisNames = [
+      "I · Ketuhanan",
+      "II · Kemanusiaan",
+      "III · Persatuan",
+      "IV · Kerakyatan",
+      "V · Keadilan Sosial"
+    ];
+
+    const cx = 190;
+    const cy = 175;
+    const maxR = 117;
+    const anglesDeg = [-90, -18, 54, 126, 198];
+
+    const updateRadar = () => {
+      const pts = state.dilemaScores.map((score, i) => {
+        const rad = (anglesDeg[i] * Math.PI) / 180;
+        const r = (score / 100) * maxR;
+        const x = +(cx + Math.cos(rad) * r).toFixed(1);
+        const y = +(cy + Math.sin(rad) * r).toFixed(1);
+        const dot = document.getElementById(`radarDot${i + 1}`);
+        if (dot) {
+          dot.setAttribute("cx", String(x));
+          dot.setAttribute("cy", String(y));
+        }
+        return `${x},${y}`;
+      });
+
+      if (userPoly) userPoly.setAttribute("points", pts.join(" "));
+
+      if (scoresList) {
+        scoresList.innerHTML = state.dilemaScores
+          .map(
+            (val, i) => `<li>
+              <span>${axisNames[i]}</span>
+              <span class="radar-score-bar-wrap" aria-hidden="true">
+                <span class="radar-score-bar" style="width:${val}%"></span>
+              </span>
+              <span class="radar-score-val">${val}</span>
+            </li>`
+          )
+          .join("");
+      }
+    };
+
+    const showFinalProfile = () => {
+      const current = scenarios[state.activeDilemaIdx];
+      state.dilemaCompleted.add(current.id);
+      updateExplorationProgress();
+
+      if (playView) playView.hidden = true;
+      if (summaryView) summaryView.hidden = false;
+      if (stageTag) stageTag.textContent = "Selesai · 3 / 3";
+
+      const scores = state.dilemaScores;
+      const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+      const minVal = Math.min(...scores);
+      const minIdx = scores.indexOf(minVal);
+
+      let pTitle = "Pemimpin Penyeimbang Pancasila";
+      let pDesc =
+        "Keputusanmu menjaga kelima sumbu nilai tetap seimbang. Kamu tidak mengorbankan martabat pihak lemah ataupun kerukunan demi jalan pintas.";
+
+      if (minVal < 45) {
+        pTitle = "Cepat Mengambil Sikap, Perlu Menguatkan Keseimbangan";
+        pDesc = `Pada simulasi ini, sumbu ${axisNames[minIdx]} turun paling jauh (${minVal}/100). Ini menunjukkan bahwa solusi praktis terkadang mengorbankan satu kelompok jika tidak disertai dialog dan pemerataan.`;
+      } else if (avg < 72) {
+        pTitle = "Pencari Jalan Aman";
+        pDesc = `Pendekatanmu cukup berhati-hati (rata-rata ${Math.round(avg)}/100), namun beberapa masalah masih menyisakan ruang untuk dialog yang lebih berani dan adil.`;
+      }
+
+      if (profileTitle) profileTitle.textContent = pTitle;
+      if (profileDesc) profileDesc.textContent = pDesc;
+
+      if (trailList) {
+        trailList.innerHTML = state.dilemaTrail
+          .map((item) => `<li><strong>${item.babak}:</strong> ${item.label}</li>`)
+          .join("");
+      }
+    };
+
+    const renderStage = () => {
+      const current = scenarios[state.activeDilemaIdx];
+      const stage = current.stages[state.dilemaStageIdx];
+
+      if (roleEl) roleEl.textContent = current.role;
+      if (titleEl) titleEl.textContent = current.title;
+      if (introEl) introEl.textContent = current.intro;
+      if (stageTag) stageTag.textContent = `Babak ${state.dilemaStageIdx + 1} / ${current.stages.length}`;
+
+      if (playView) playView.hidden = false;
+      if (summaryView) summaryView.hidden = true;
+
+      if (babakLabel) babakLabel.textContent = stage.babak;
+      if (situationEl) situationEl.textContent = stage.situation;
+      if (impactBox) impactBox.hidden = true;
+
+      state.dilemaChosenInStage = false;
+      if (nextBtn) {
+        nextBtn.disabled = true;
+        nextBtn.textContent =
+          state.dilemaStageIdx === current.stages.length - 1
+            ? "Lihat Peta Keputusan Akhir →"
+            : "Lanjut ke Babak Berikutnya →";
+      }
+
+      choicesWrap.innerHTML = "";
+      stage.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dilemma-choice-btn";
+        btn.innerHTML = `<strong>${choice.label}</strong><span>${choice.text}</span>`;
+
+        btn.addEventListener("click", () => {
+          if (state.dilemaChosenInStage) return;
+          state.dilemaChosenInStage = true;
+
+          choicesWrap.querySelectorAll(".dilemma-choice-btn").forEach((b) => {
+            b.disabled = true;
+            b.classList.toggle("is-chosen", b === btn);
+          });
+
+          state.dilemaScores = state.dilemaScores.map((val, i) =>
+            Math.max(20, Math.min(100, val + choice.delta[i]))
+          );
+          state.dilemaTrail.push({
+            babak: `Babak ${state.dilemaStageIdx + 1}`,
+            label: choice.label
+          });
+
+          updateRadar();
+
+          if (impactBox && impactText) {
+            impactBox.hidden = false;
+            impactText.textContent = choice.impact;
+          }
+          if (nextBtn) nextBtn.disabled = false;
+        });
+
+        choicesWrap.appendChild(btn);
+      });
+
+      updateRadar();
+    };
+
+    const startScenario = (idx) => {
+      state.activeDilemaIdx = idx;
+      state.dilemaStageIdx = 0;
+      state.dilemaScores = [60, 60, 60, 60, 60];
+      state.dilemaTrail = [];
+
+      tabsWrap.querySelectorAll(".dilemma-tab").forEach((tab, tIdx) => {
+        tab.classList.toggle("active", tIdx === idx);
+        tab.setAttribute("aria-selected", String(tIdx === idx));
+      });
+
+      renderStage();
+    };
+
+    scenarios.forEach((sc, idx) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "dilemma-tab";
+      tab.setAttribute("role", "tab");
+      tab.textContent = sc.tabLabel;
+      tab.addEventListener("click", () => startScenario(idx));
+      tabsWrap.appendChild(tab);
+    });
+
+    nextBtn?.addEventListener("click", () => {
+      const current = scenarios[state.activeDilemaIdx];
+      if (state.dilemaStageIdx < current.stages.length - 1) {
+        state.dilemaStageIdx += 1;
+        renderStage();
+      } else {
+        showFinalProfile();
+      }
+    });
+
+    resetBtn?.addEventListener("click", () => startScenario(state.activeDilemaIdx));
+    replayBtn?.addEventListener("click", () => startScenario(state.activeDilemaIdx));
+
+    startScenario(0);
+  }
+
+  /* ========================================================================
+     4. FITUR BANGUN PERISAI PANCASILA & KARTU JANJI PANCASILAKU
+     ======================================================================== */
   function initPerisaiBuilder() {
     const challenges = DATA.perisaiChallenges.challenges;
     const tabsWrap = document.getElementById("challengeTabs");
@@ -431,6 +684,7 @@
       syncShieldVisuals();
     };
 
+    /* --- Render per tipe tantangan --- */
     const renderSila1 = (ch) => {
       ch.options.forEach((opt) => {
         const btn = document.createElement("button");
@@ -862,6 +1116,7 @@
       syncShieldVisuals();
     };
 
+    // Buat tab Sila 1 - 5 dengan navigasi keyboard panah
     challenges.forEach((ch, idx) => {
       const tab = document.createElement("button");
       tab.type = "button";
@@ -876,6 +1131,7 @@
       tabsWrap.appendChild(tab);
     });
 
+    // Klik atau Enter/Space langsung pada bagian perisai SVG
     challenges.forEach((ch, idx) => {
       const region = document.getElementById(`shieldRegion${ch.sila}`);
       if (!region) return;
@@ -891,6 +1147,7 @@
     prevBtn?.addEventListener("click", () => selectChallenge(state.activeChallengeIdx - 1));
     nextBtn?.addEventListener("click", () => selectChallenge(state.activeChallengeIdx + 1));
 
+    // Saran janji & Formulir Kartu Janji Pancasilaku
     if (suggestionButtons && promiseInput) {
       DATA.perisaiChallenges.promiseSuggestions.forEach((text) => {
         const sBtn = document.createElement("button");
@@ -946,6 +1203,9 @@
     selectChallenge(0);
   }
 
+  /* ========================================================================
+     5. EKSPLORASI GARUDA PANCASILA HOTSPOT
+     ======================================================================== */
   function initGarudaExplorer() {
     const hotspotLayer = document.getElementById("hotspotLayer");
     const pillsWrap = document.getElementById("hotspotPills");
@@ -1025,6 +1285,9 @@
     selectHotspot(0);
   }
 
+  /* ========================================================================
+     6. EKSPLORASI LIMA SILA
+     ======================================================================== */
   function getSilaEmblemSvg(silaNumber) {
     const n = [1, 2, 3, 4, 5].includes(silaNumber) ? silaNumber : 1;
     return `<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pancasila-emblem-${n}" width="120" height="120"/></svg>`;
@@ -1125,6 +1388,170 @@
     selectSila(0);
   }
 
+  /* ========================================================================
+     7. JEJARING KESEIMBANGAN LIMA SILA (KONSEP BARU)
+     ======================================================================== */
+  function initJejaringSila() {
+    const cases = DATA.jejaringCases;
+    const tabsWrap = document.getElementById("jejaringCaseTabs");
+    const statusBadge = document.getElementById("jejaringStatusBadge");
+    const centerLabel = document.getElementById("jCenterLabel");
+    const balancePct = document.getElementById("jejaringBalancePct");
+    const meterFill = document.getElementById("jejaringMeterFill");
+    const caseTitle = document.getElementById("jejaringCaseTitle");
+    const caseContext = document.getElementById("jejaringCaseContext");
+    const togglesWrap = document.getElementById("jejaringToggles");
+    const outcomeBox = document.getElementById("jejaringOutcome");
+    const resetBtn = document.getElementById("jejaringResetBtn");
+
+    if (!tabsWrap || !togglesWrap || !cases?.length) return;
+
+    const silaTitles = [
+      "Sila 1 · Ketuhanan",
+      "Sila 2 · Kemanusiaan",
+      "Sila 3 · Persatuan",
+      "Sila 4 · Kerakyatan",
+      "Sila 5 · Keadilan Sosial"
+    ];
+
+    const renderState = () => {
+      const currentCase = cases[state.activeJejaringCaseIdx];
+      const activeCount = state.jejaringActiveSilas.size;
+      const pct = Math.round((activeCount / 5) * 100);
+
+      if (centerLabel) {
+        const words = currentCase.centerLabel.split(" ");
+        if (words.length >= 2) {
+          centerLabel.innerHTML = `<tspan x="180" dy="0">${words[0]}</tspan><tspan x="180" dy="18">${words.slice(1).join(" ")}</tspan>`;
+        } else {
+          centerLabel.textContent = currentCase.centerLabel;
+        }
+      }
+      if (caseTitle) caseTitle.textContent = currentCase.title;
+      if (caseContext) caseContext.textContent = currentCase.context;
+      if (balancePct) balancePct.textContent = `${pct}%`;
+
+      if (statusBadge) {
+        statusBadge.textContent = activeCount === 5 ? "Seimbang · 5/5 Aktif" : `Terganggu · ${activeCount}/5 Aktif`;
+        statusBadge.className = activeCount === 5 ? "status-balanced" : "status-broken";
+      }
+
+      if (meterFill) {
+        meterFill.style.width = `${pct}%`;
+        meterFill.classList.toggle("is-warning", activeCount >= 3 && activeCount < 5);
+        meterFill.classList.toggle("is-critical", activeCount < 3);
+      }
+
+      if (resetBtn) resetBtn.disabled = activeCount === 5;
+
+      // Sync SVG nodes & lines
+      for (let s = 1; s <= 5; s++) {
+        const isOn = state.jejaringActiveSilas.has(s);
+        const node = document.getElementById(`jNode${s}`);
+        const line = document.getElementById(`jLine${s}`);
+        if (node) {
+          node.classList.toggle("is-on", isOn);
+          node.classList.toggle("is-off", !isOn);
+          node.setAttribute("aria-pressed", String(isOn));
+          node.setAttribute(
+            "aria-label",
+            `Sila ${s} ${isOn ? "aktif" : "diabaikan"}, tekan untuk mengubah`
+          );
+        }
+        if (line) {
+          line.classList.toggle("is-on", isOn);
+          line.classList.toggle("is-off", !isOn);
+        }
+      }
+
+      // Sync 5 toggle buttons
+      togglesWrap.innerHTML = "";
+      for (let s = 1; s <= 5; s++) {
+        const isOn = state.jejaringActiveSilas.has(s);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `j-toggle-btn ${isOn ? "is-on" : "is-off"}`;
+        btn.setAttribute("aria-pressed", String(isOn));
+        btn.innerHTML = `<span>${silaTitles[s - 1]}</span><span class="j-toggle-pill">${isOn ? "Aktif" : "Diabaikan"}</span>`;
+        btn.addEventListener("click", () => toggleSila(s));
+        togglesWrap.appendChild(btn);
+      }
+
+      // Sync outcome box
+      if (outcomeBox) {
+        if (activeCount === 5) {
+          outcomeBox.classList.remove("is-broken");
+          outcomeBox.innerHTML = `<strong>Kondisi Harmonis (5/5 Sila Berjalan)</strong>
+            <p>${currentCase.harmonyOutcome}</p>`;
+        } else {
+          outcomeBox.classList.add("is-broken");
+          const offList = [];
+          for (let s = 1; s <= 5; s++) {
+            if (!state.jejaringActiveSilas.has(s)) {
+              offList.push(`<li>${currentCase.impactsWhenOff[s]}</li>`);
+            }
+          }
+          outcomeBox.innerHTML = `<strong>Dampak Saat ${5 - activeCount} Sila Diabaikan</strong>
+            <p>Begitu satu atau beberapa sila dilepas, masalah muncul di lapangan karena sila-sila Pancasila saling menopang:</p>
+            <ul class="jejaring-impact-list">${offList.join("")}</ul>`;
+        }
+      }
+    };
+
+    const toggleSila = (silaNum) => {
+      if (state.jejaringActiveSilas.has(silaNum)) {
+        state.jejaringActiveSilas.delete(silaNum);
+      } else {
+        state.jejaringActiveSilas.add(silaNum);
+      }
+      renderState();
+    };
+
+    const selectCase = (idx) => {
+      state.activeJejaringCaseIdx = idx;
+      state.jejaringExplored.add(cases[idx].id);
+      updateExplorationProgress();
+
+      tabsWrap.querySelectorAll(".j-case-tab").forEach((tab, tIdx) => {
+        tab.classList.toggle("active", tIdx === idx);
+        tab.setAttribute("aria-selected", String(tIdx === idx));
+      });
+      renderState();
+    };
+
+    cases.forEach((c, idx) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "j-case-tab";
+      tab.setAttribute("role", "tab");
+      tab.textContent = c.tabLabel;
+      tab.addEventListener("click", () => selectCase(idx));
+      tabsWrap.appendChild(tab);
+    });
+
+    for (let s = 1; s <= 5; s++) {
+      const node = document.getElementById(`jNode${s}`);
+      if (!node) continue;
+      node.addEventListener("click", () => toggleSila(s));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSila(s);
+        }
+      });
+    }
+
+    resetBtn?.addEventListener("click", () => {
+      state.jejaringActiveSilas = new Set([1, 2, 3, 4, 5]);
+      renderState();
+    });
+
+    selectCase(0);
+  }
+
+  /* ========================================================================
+     8. LINIMASA SEJARAH
+     ======================================================================== */
   function initTimeline() {
     const track = document.getElementById("timelineTrack");
     const dateEl = document.getElementById("tdDate");
@@ -1178,6 +1605,9 @@
     selectEvent(0);
   }
 
+  /* ========================================================================
+     8. KUIS INTERAKTIF
+     ======================================================================== */
   function initQuiz() {
     const activeView = document.getElementById("quizActiveView");
     const resultView = document.getElementById("quizResultView");
@@ -1299,6 +1729,9 @@
     renderQuestion();
   }
 
+  /* ========================================================================
+     9. ANIMASI REVEAL YANG RINGAN
+     ======================================================================== */
   function initScrollAnimations() {
     const reveals = document.querySelectorAll(".reveal");
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
@@ -1320,10 +1753,15 @@
     reveals.forEach((el) => revealObserver.observe(el));
   }
 
+  /* ========================================================================
+     INISIALISASI
+     ======================================================================== */
   document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initProgressPopover();
     initVideoPlayer();
+    initKompasDilema();
+    initJejaringSila();
     initPerisaiBuilder();
     initGarudaExplorer();
     initSilaExplorer();

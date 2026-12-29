@@ -1,4 +1,256 @@
+/**
+ * Data edukasi terstruktur untuk Website Interaktif Pancasila.
+ * Seluruh konten tantangan "Bangun Perisai Pancasila", Garuda, Lima Sila,
+ * Linimasa Sejarah, dan Kuis disimpan di sini agar mudah dipelihara.
+ */
+
 window.PANCASILA_DATA = {
+  dilemmaScenarios: [
+    {
+      id: "dilema-taman",
+      tabLabel: "Dilema 1 · Ruang Publik",
+      title: "Penataan Lahan Warga: Taman Kota vs Lapak Pedagang",
+      role: "Peranmu: Ketua Panitia Penataan Lingkungan",
+      intro: "Kampungmu mendapat dana perbaikan lingkungan. Lahan kosong di pinggir jalan kini dipakai 6 pedagang kecil mencari nafkah, tetapi sebagian warga ingin lahan itu diubah total menjadi taman bermain.",
+      stages: [
+        {
+          babak: "Babak 1 dari 3 · Pengaduan Awal",
+          situation: "Sebagian warga mendesak agar lapak pedagang langsung dibongkar minggu ini supaya pembangunan taman cepat dimulai. Bagaimana langkah pertamamu?",
+          choices: [
+            {
+              label: "Buka Forum Dengar Pendapat",
+              text: "Mengundang perwakilan warga, pedagang kecil, dan tokoh RT untuk duduk bersama sebelum mengambil keputusan.",
+              delta: [5, 10, 10, 15, 5],
+              impact: "Kerakyatan (+15) dan Kemanusiaan (+10) menguat karena seluruh pihak merasa dihargai martabatnya dan dilibatkan sejak awal."
+            },
+            {
+              label: "Langsung Jalankan Usulan Mayoritas",
+              text: "Mengikuti petisi warga terbanyak agar proyek cepat berjalan tanpa menunda anggaran.",
+              delta: [0, -15, -10, -15, -20],
+              impact: "Proyek memang cepat dimulai, tetapi Keadilan Sosial (-20) dan Kerakyatan (-15) merosot karena nasib penghidupan 6 keluarga terabaikan."
+            },
+            {
+              label: "Tunda Proyek Tanpa Batas Waktu",
+              text: "Membekukan seluruh rencana agar tidak ada pihak yang bertengkar.",
+              delta: [5, 0, -5, -10, -5],
+              impact: "Konflik sesaat mereda, namun masalah ruang bermain anak dan kepastian usaha pedagang tetap menggantung."
+            }
+          ]
+        },
+        {
+          babak: "Babak 2 dari 3 · Titik Temu Ruang & Waktu",
+          situation: "Dalam pertemuan, pedagang khawatir kehilangan pembeli jika pindah jauh, sementara orang tua khawatir anak-anak tidak punya tempat bermain yang aman. Apa rancanganmu?",
+          choices: [
+            {
+              label: "Tata Zonasi Terpadu (Taman + Pojok Kuliner)",
+              text: "Membagi lahan secara proporsional: 70% ruang hijau & bermain aman, 30% kios tertata rapi bagi pedagang lama tanpa biaya sewa tinggi.",
+              delta: [5, 10, 15, 10, 15],
+              impact: "Persatuan (+15) dan Keadilan Sosial (+15) melonjak karena kebutuhan anak bermain dan nafkah pedagang terpenuhi berdampingan."
+            },
+            {
+              label: "Pindahkan Pedagang ke Gang Belakang",
+              text: "Memberi tempat pengganti di gang sempit yang jarang dilewati orang agar taman terlihat lebih luas.",
+              delta: [0, -5, -5, 0, -15],
+              impact: "Sekilas tampak memberi solusi, namun Keadilan Sosial (-15) turun karena penghasilan pedagang anjlok di lokasi sepi."
+            },
+            {
+              label: "Batasi Jam Berjualan Sangat Ketat",
+              text: "Pedagang hanya boleh berjualan 2 jam di malam hari setelah taman ditutup.",
+              delta: [0, -10, -5, -5, -10],
+              impact: "Jam operasional yang terlalu sempit menyulitkan pedagang memenuhi kebutuhan keluarga mereka."
+            }
+          ]
+        },
+        {
+          babak: "Babak 3 dari 3 · Kesepakatan Jaga Bersama",
+          situation: "Penataan selesai! Kini muncul persoalan baru: sampah bekas jajanan dan jadwal kerja bakti yang berdekatan dengan jam ibadah pagi akhir pekan.",
+          choices: [
+            {
+              label: "Atur Jadwal Fleksibel & Iuran Adil",
+              text: "Memulai kerja bakti setelah jam ibadah pagi selesai, serta membuat aturan kebersihan bersama dengan iuran sesuai skala usaha.",
+              delta: [15, 10, 10, 10, 10],
+              impact: "Ketuhanan (+15) terjaga lewat penghormatan waktu ibadah, dan seluruh nilai sila menyatu dalam tanggung jawab bersama."
+            },
+            {
+              label: "Wajibkan Jam Kerja Bakti Tanpa Pengecualian",
+              text: "Menetapkan pukul 06.00 pagi secara kaku dan mendenda siapa pun yang terlambat hadir.",
+              delta: [-20, -10, -10, -10, 0],
+              impact: "Ketuhanan (-20) dan Persatuan (-10) terganggu karena aturan kaku menutup ruang bagi warga yang sedang beribadah pagi."
+            },
+            {
+              label: "Serahkan Kebersihan Sepenuhnya ke Pedagang",
+              text: "Mewajibkan pedagang membersihkan seluruh taman sendirian meski pengunjung umum juga memakai taman.",
+              delta: [0, -10, -10, -5, -15],
+              impact: "Rasa memiliki warga berkurang dan beban tidak adil membuat ketegangan muncul kembali."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "dilema-digital",
+      tabLabel: "Dilema 2 · Krisis Digital",
+      title: "Video Konflik Viral di Grup Kampus / Sekolah",
+      role: "Peranmu: Pengurus Forum Siswa / Mahasiswa",
+      intro: "Sebuah potongan video berdurasi 12 detik menyebar cepat di grup pesan, memperlihatkan seorang siswa membentak petugas kebersihan. Warga grup mulai menghujat dan menyebarkan identitas pribadinya.",
+      stages: [
+        {
+          babak: "Babak 1 dari 3 · Arus Komentar Panas",
+          situation: "Puluhan komentar meminta akun siswa itu di-spill ke media sosial publik dan menuntut sanksi keluar hari ini juga. Apa tindakanmu?",
+          choices: [
+            {
+              label: "Redam Hujatan & Cek Fakta Utuh",
+              text: "Mengingatkan grup agar tidak menyebar data pribadi, lalu menemui petugas kebersihan dan siswa tersebut untuk mendengar kronologi lengkap.",
+              delta: [10, 15, 10, 10, 5],
+              impact: "Kemanusiaan (+15) dan Ketuhanan (+10) terjaga: martabat manusia dilindungi dari penghakiman massal sebelum kebenaran terverifikasi."
+            },
+            {
+              label: "Ikut Bagikan Video Agar Cepat Viral",
+              text: "Meneruskan potongan video ke grup lain supaya pelaku segera mendapat tekanan publik.",
+              delta: [-10, -25, -15, -10, -10],
+              impact: "Kemanusiaan (-25) dan Persatuan (-15) jatuh tajam karena perundungan digital dan penyebaran informasi sepotong-sepotong."
+            },
+            {
+              label: "Hapus Pesan & Larang Pembahasan",
+              text: "Mengunci kolom komentar grup sepenuhnya tanpa memberi penjelasan apa pun.",
+              delta: [0, 0, -5, -15, -5],
+              impact: "Kegaduhan memang terhenti sesaat, namun Kerakyatan (-15) melemah dan memicu kecurigaan bahwa masalah ditutup-tutupi."
+            }
+          ]
+        },
+        {
+          babak: "Babak 2 dari 3 · Fakta di Balik Video",
+          situation: "Setelah ditelusuri, siswa itu panik karena tas obatnya yang tertinggal sempat terbawa ke ruang sampah, namun nada bicaranya memang menyakiti hati petugas kebersihan.",
+          choices: [
+            {
+              label: "Mediasi Terbuka yang Memulihkan",
+              text: "Mempertemukan keduanya dalam ruang aman untuk saling memahami, meminta maaf dengan tulus, dan memperbaiki alur pengumuman barang tertinggal.",
+              delta: [10, 15, 15, 10, 10],
+              impact: "Persatuan (+15) dan Kemanusiaan (+15) pulih: kesalahan diakui secara jujur tanpa menghancurkan masa depan siapa pun."
+            },
+            {
+              label: "Bela Siswa Sepenuhnya Karena Alasan Medis",
+              text: "Menganggap bentakan itu wajar dan meminta petugas kebersihan memaklumi saja tanpa permintaan maaf.",
+              delta: [-5, -15, -5, -5, -20],
+              impact: "Keadilan Sosial (-20) dan Kemanusiaan (-15) terluka karena martabat petugas kebersihan dianggap lebih rendah."
+            },
+            {
+              label: "Tetap Beri Hukuman Berat sebagai Efek Jera",
+              text: "Menghukum siswa di depan umum agar grup pesan puas melihat sanksi tegas.",
+              delta: [-5, -15, -10, -10, 0],
+              impact: "Penghukuman yang mempermalukan melukai nilai keberadaban meski niatnya menegakkan disiplin."
+            }
+          ]
+        },
+        {
+          babak: "Babak 3 dari 3 · Etika Bersama ke Depan",
+          situation: "Kasus selesai secara damai. Bagaimana kamu menutup isu ini di grup agar kejadian serupa tidak terulang?",
+          choices: [
+            {
+              label: "Bagikan Klarifikasi Santun & Pedoman Cek Fakta",
+              text: "Menyampaikan ringkasan damai tanpa membuka aib, serta menyepakati etika bermedia sosial bersama seluruh anggota grup.",
+              delta: [10, 10, 10, 15, 10],
+              impact: "Seluruh pilar Pancasila selaras: ruang digital menjadi lebih beradab, jujur, dan adil bagi semua."
+            },
+            {
+              label: "Diamkan Saja Tanpa Klarifikasi",
+              text: "Membiarkan masalah tenggelam sendiri agar tidak ramai lagi.",
+              delta: [0, -5, -10, -5, 0],
+              impact: "Rumor lama berisiko tetap dipercaya oleh anggota yang hanya melihat potongan video awal."
+            },
+            {
+              label: "Terapkan Sensor Ketat Sepihak",
+              text: "Mewajibkan semua pesan disetujui satu admin sebelum boleh terkirim selamanya.",
+              delta: [0, 0, 0, -20, -5],
+              impact: "Kerakyatan (-20) menurun karena ruang dialog warga menjadi kaku dan tidak partisipatif."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "dilema-festival",
+      tabLabel: "Dilema 3 · Keberagaman",
+      title: "Pekan Budaya & Akses Setara di Sekolah",
+      role: "Peranmu: Koordinator Acara Tahunan",
+      intro: "Sekolah mengadakan Pekan Budaya tahunan. Ada 3 tantangan sekaligus: jadwal acara beririsan dengan waktu ibadah Jumat/Minggu, peserta dari kelompok minoritas daerah ragu tampil, dan siswa pengguna kursi roda kesulitan mengakses panggung.",
+      stages: [
+        {
+          babak: "Babak 1 dari 3 · Penjadwalan Lintas Keyakinan",
+          situation: "Panitia ingin acara padat dari pagi hingga sore agar hemat biaya sewa tenda. Bagaimana pengaturan waktunya?",
+          choices: [
+            {
+              label: "Sisipkan Jeda Ibadah Secara Terencana",
+              text: "Menjeda acara utama di jam ibadah dan menyediakan ruang tenang tanpa mengurangi total durasi tampil peserta.",
+              delta: [20, 10, 10, 5, 5],
+              impact: "Ketuhanan (+20) berdiri kokoh tanpa mengorbankan kebersamaan seluruh warga sekolah."
+            },
+            {
+              label: "Tetap Jalankan Acara Nonstop",
+              text: "Mempersilakan yang beribadah keluar sebentar meski kehilangan giliran tampil.",
+              delta: [-25, -10, -10, -5, -10],
+              impact: "Ketuhanan (-25) dan Keadilan (-10) merosot karena hak beribadah berbenturan dengan kesempatan tampil."
+            },
+            {
+              label: "Pisahkan Hari Berdasarkan Kelompok Agama",
+              text: "Menggelar acara terpisah antarumat agar jadwal tidak bertabrakan.",
+              delta: [5, 0, -20, -5, 0],
+              impact: "Jadwal memang aman, tetapi Persatuan (-20) melemah karena kehilangan momen bertemu dalam keberagaman."
+            }
+          ]
+        },
+        {
+          babak: "Babak 2 dari 3 · Panggung untuk Budaya Daerah Kecil",
+          situation: "Siswa dari daerah dengan jumlah penampil sedikit merasa malu dan takut pertunjukannya sepi dibanding tarian populer.",
+          choices: [
+            {
+              label: "Kolaborasi Lintas Daerah di Panggung Utama",
+              text: "Mengajak kelompok besar berkolaborasi dengan kelompok kecil dalam satu rangkaian cerita Nusantara.",
+              delta: [5, 10, 20, 10, 10],
+              impact: "Persatuan (+20) menguat: keberagaman kecil tidak sekadar ditonton, melainkan dirangkul setara."
+            },
+            {
+              label: "Taruh di Pojok Lapangan Pagi Hari",
+              text: "Memberi slot waktu paling awal sebelum tamu undangan datang agar acara utama tetap meriah.",
+              delta: [0, -10, -15, -5, -15],
+              impact: "Kesempatan tampil memang ada, namun terasa seperti pelengkap saja sehingga keadilan dan persatuan menurun."
+            },
+            {
+              label: "Pilih Penampil Lewat Jumlah Like Media Sosial",
+              text: "Hanya 3 budaya dengan suara terbanyak di voting online yang boleh naik panggung.",
+              delta: [0, -5, -20, -10, -15],
+              impact: "Kelompok minoritas tersingkir dari panggung dan kekayaan budaya daerah lain hilang."
+            }
+          ]
+        },
+        {
+          babak: "Babak 3 dari 3 · Akses Ramah Disabilitas",
+          situation: "Anggaran hampir habis, sementara panggung tinggi hanya memiliki tangga biasa sehingga siswa pengguna kursi roda belum bisa naik menerima penghargaan.",
+          choices: [
+            {
+              label: "Realokasi Dekorasi untuk Jalur Landai (Ramp)",
+              text: "Mengurangi hiasan panggung yang mahal demi membuat jalur landai yang aman bagi kursi roda.",
+              delta: [5, 15, 10, 10, 20],
+              impact: "Keadilan Sosial (+20) dan Kemanusiaan (+15) memuncak: panggung benar-benar ramah untuk semua warga."
+            },
+            {
+              label: "Pertahankan Dekorasi Megah & Beri Hadiah di Bawah",
+              text: "Panitia turun menyerahkan piala di bawah panggung agar dekorasi tetap terlihat mewah di foto.",
+              delta: [0, -15, -10, 0, -20],
+              impact: "Mengutamakan tampilan visual dibanding akses setara membuat warga disabilitas terasa dibedakan."
+            },
+            {
+              label: "Minta Teman Mengangkat Kursi Roda ke Atas",
+              text: "Mengangkat kursi roda beramai-ramai menaiki tangga sempit.",
+              delta: [0, -10, 0, -5, -10],
+              impact: "Niatnya membantu, namun berisiko terhadap keselamatan dan mengurangi kemandirian teman disabilitas."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+
   perisaiChallenges: {
     promiseSuggestions: [
       "Mendengarkan pendapat teman tanpa memotong pembicaraan.",
@@ -501,6 +753,54 @@ window.PANCASILA_DATA = {
       ],
       correctIndex: 1,
       explanation: "Adil tidak selalu sama rata: setiap orang memiliki kondisi dan kebutuhan berbeda sehingga perlakuan adil mempertimbangkan kebutuhan nyata."
+    }
+  ],
+
+  jejaringCases: [
+    {
+      id: "kasus-banjir",
+      tabLabel: "Bantuan Bencana Kampung",
+      centerLabel: "Banjir Kampung",
+      title: "Penanganan Banjir di Lingkungan Warga",
+      context: "Sebuah kampung terdampak banjir semalaman. Warga dan pengurus RT bahu-membahu menyiapkan posko, dapur umum, serta pembagian bantuan.",
+      harmonyOutcome: "Semua warga merasa aman dan terbantu: tempat ibadah dan rumah warga dijaga bersama, bantuan logistik disalurkan sesuai kerentanan tiap keluarga lewat musyawarah RT.",
+      impactsWhenOff: {
+        1: "Sila 1 diabaikan: Kegiatan posko kurang menjaga etika dan waktu ibadah warga yang mengungsi, sehingga muncul rasa tidak nyaman secara batin.",
+        2: "Sila 2 diabaikan: Lansia, ibu hamil, dan penyandang disabilitas tidak diprioritaskan saat evakuasi karena kurangnya empati kemanusiaan.",
+        3: "Sila 3 diabaikan: Warga hanya menolong kerabat atau kelompok asalnya sendiri; posko terpecah dan kerja bakti terhambat.",
+        4: "Sila 4 diabaikan: Lokasi posko dan aturan dapur umum ditentukan sepihak tanpa mendengar warga, memicu salah paham di lapangan.",
+        5: "Sila 5 diabaikan: Bantuan menumpuk di jalan utama sementara gang belakang yang paling parah justru tidak kebagian."
+      }
+    },
+    {
+      id: "kasus-kelompok",
+      tabLabel: "Tugas Kelompok Sekolah",
+      centerLabel: "Tugas Kelompok",
+      title: "Proyek Kelompok di Sekolah atau Kampus",
+      context: "Lima siswa dengan latar belakang dan kemampuan berbeda harus menyelesaikan proyek presentasi dalam waktu satu minggu.",
+      harmonyOutcome: "Setiap anggota dihargai idenya, jadwal diskusi menyesuaikan waktu ibadah, tugas dibagi adil sesuai beban, dan hasil presentasi menjadi karya bersama.",
+      impactsWhenOff: {
+        1: "Sila 1 diabaikan: Kelompok memaksakan rapat tepat di jam ibadah salah satu anggota dan meremehkan kejujuran dengan menyalin karya orang lain.",
+        2: "Sila 2 diabaikan: Anggota yang kesulitan memahami materi malah disindir atau dikucilkan, bukannya dibantu bersama.",
+        3: "Sila 3 diabaikan: Kelompok terbelah menjadi kubu-kubu pertemanan sehingga komunikasi macet dan proyek berjalan sendiri-sendiri.",
+        4: "Sila 4 diabaikan: Satu orang mendominasi seluruh keputusan topik tanpa membuka ruang diskusi bagi anggota lainnya.",
+        5: "Sila 5 diabaikan: Beban kerja menumpuk pada satu atau dua orang sementara yang lain hanya menumpang nama di halaman sampul."
+      }
+    },
+    {
+      id: "kasus-digital",
+      tabLabel: "Grup Pesan Digital",
+      centerLabel: "Ruang Digital",
+      title: "Diskusi Hangat di Grup Warga / Media Sosial",
+      context: "Muncul kabar mengenai rencana pembangunan taman bermain baru di lahan kosong kampung, dan warga ramai berdiskusi di grup pesan.",
+      harmonyOutcome: "Diskusi berlangsung santun tanpa ujaran kebencian, fakta dicek sebelum diteruskan, dan suara anak-anak serta orang tua sama-sama dipertimbangkan.",
+      impactsWhenOff: {
+        1: "Sila 1 diabaikan: Bahasa kasar, fitnah, dan sikap tidak jujur menyebar karena hilangnya kendali moral dalam berkomentar.",
+        2: "Sila 2 diabaikan: Komentar berubah menjadi serangan pribadi dan perundungan terhadap warga yang berbeda pandangan.",
+        3: "Sila 3 diabaikan: Kabar bohong bernuansa SARA mudah dipercaya dan memecah kerukunan antarwarga yang selama ini rukun.",
+        4: "Sila 4 diabaikan: Grup dipenuhi debat menang-menangan; usulan yang tenang dan bijak tenggelam tanpa kesimpulan.",
+        5: "Sila 5 diabaikan: Rencana taman hanya menguntungkan sebagian penghuni blok depan dan melupakan akses ramah kursi roda."
+      }
     }
   ]
 };
