@@ -5,6 +5,93 @@
  */
 
 window.PANCASILA_DATA = {
+  moralCompass: {
+    tensions: [
+      {
+        id: "t-ketuhanan",
+        silaLabel: "Ketegangan I · Ketuhanan & Ruang Bersama",
+        question: "Ketika keyakinan pribadi berhadapan dengan kenyamanan ruang publik yang majemuk, mana yang lebih kamu dahulukan?",
+        leftPole: "Keteguhan Prinsip Batin",
+        rightPole: "Keluwesan Harmoni Sosial",
+        axis: "x",
+        weight: 1,
+        scaleLabels: ["Sangat Prinsip", "Prinsip", "Seimbang", "Harmoni", "Sangat Harmoni"]
+      },
+      {
+        id: "t-kemanusiaan",
+        silaLabel: "Ketegangan II · Aturan Baku vs Empati Khusus",
+        question: "Saat aturan resmi terasa kaku bagi seseorang yang sedang dalam kondisi darurat, bagaimana sikapmu?",
+        leftPole: "Kesamaan Aturan Baku",
+        rightPole: "Kelenturan Empati Manusia",
+        axis: "y",
+        weight: 1,
+        scaleLabels: ["Sangat Aturan", "Aturan", "Seimbang", "Empati", "Sangat Empati"]
+      },
+      {
+        id: "t-persatuan",
+        silaLabel: "Ketegangan III · Kejujuran Kritis vs Kerukunan",
+        question: "Jika melihat ketidakadilan kecil di kelompok sendiri, apakah kamu memilih menjaga suasana atau mengkritik terbuka?",
+        leftPole: "Kejujuran Kritis Terbuka",
+        rightPole: "Menjaga Kerukunan Kelompok",
+        axis: "x",
+        weight: 1,
+        scaleLabels: ["Sangat Kritis", "Kritis", "Seimbang", "Rukun", "Sangat Rukun"]
+      },
+      {
+        id: "t-kerakyatan",
+        silaLabel: "Ketegangan IV · Ketegasan Cepat vs Musyawarah Panjang",
+        question: "Dalam situasi mendesak dengan banyak suara berbeda, cara mana yang paling mencerminkan tanggung jawab?",
+        leftPole: "Keputusan Cepat & Tegas",
+        rightPole: "Kesabaran Musyawarah Inklusif",
+        axis: "y",
+        weight: 1,
+        scaleLabels: ["Sangat Tegas", "Tegas", "Seimbang", "Inklusif", "Sangat Inklusif"]
+      }
+    ],
+    archetypes: {
+      balanced: {
+        title: "Penyeimbang Kontekstual Pancasila",
+        orientasi: "Pusat Keseimbangan · Menimbang Konteks",
+        strength: "Kamu tidak terpaku pada satu kutub secara kaku. Kamu mampu membaca situasi: kapan harus tegas menjaga prinsip, dan kapan harus melentur demi martabat manusia.",
+        blindSpot: "Terlalu sering berada di tengah terkadang membuat orang di sekitarmu bingung membaca sikap utamamu saat krisis menuntut keberpihakan jelas.",
+        balancer: "Sila 1 & Sila 4 — Gunakan kejujuran nurani dan musyawarah terbuka agar sikap tengahmu bukan sekadar menghindari konflik, melainkan solusi nyata.",
+        thinkerQuote: "\"Negara Indonesia bukan satu negara untuk satu orang atau satu golongan, tetapi semua buat semua.\" — Ir. Soekarno (1 Juni 1945)"
+      },
+      topLeft: {
+        title: "Penjaga Prinsip & Integritas",
+        orientasi: "Kutub Prinsip Kritis · Ketertiban Aturan",
+        strength: "Kamu berdiri teguh pada kejujuran, kejelasan hukum, dan keberanian mengkritik penyimpangan meski tidak populer. Cocok menjadi penjaga standar etika.",
+        blindSpot: "Ketegasan tanpa kelenturan berisiko terasa dingin bagi kelompok rentan yang membutuhkan pengecualian manusiawi.",
+        balancer: "Sila 2 (Kemanusiaan) — Ingat bahwa aturan dibuat untuk melindungi martabat manusia, bukan sebaliknya.",
+        thinkerQuote: "\"Kurang cerdas dapat diperbaiki dengan belajar, kurang cakap dapat dihilangkan dengan pengalaman. Namun tidak jujur itu sulit diperbaiki.\" — Drs. Mohammad Hatta"
+      },
+      topRight: {
+        title: "Penjaga Harmoni & Keteraturan",
+        orientasi: "Kutub Harmoni Sosial · Ketertiban Bersama",
+        strength: "Kamu piawai meredam gesekan, menjaga tata krama publik, dan memastikan kebersamaan lintas perbedaan tetap berlangsung tertib.",
+        blindSpot: "Keinginan menjaga suasana tetap tenang dan teratur bisa membuat masalah yang pelik tertunda penyelesaiannya atau suara kecil terlewat.",
+        balancer: "Sila 4 (Kerakyatan) — Berikan ruang bagi suara minoritas untuk berbicara jujur sebelum kesepakatan ditutup.",
+        thinkerQuote: "\"Persatuan tidak berarti menyeragamkan perbedaan, melainkan menenunnya agar tidak saling merobek.\" — Refleksi Bhinneka Tunggal Ika"
+      },
+      bottomLeft: {
+        title: "Pembela Keadilan yang Kritis",
+        orientasi: "Kutub Kejujuran Kritis · Empati & Inklusi",
+        strength: "Kamu peka melihat ketimpangan dan berani bersuara membela pihak yang lemah. Kamu menolak ketidakadilan meski harus berbeda pendapat dengan mayoritas.",
+        blindSpot: "Kritik yang terlalu tajam tanpa merangkul pihak lain dapat memicu perpecahan kubu sehingga tujuan perbaikan sulit tercapai bersama.",
+        balancer: "Sila 3 (Persatuan) — Sampaikan kebenaran dengan cara yang tetap membuka jembatan kerja sama.",
+        thinkerQuote: "\"Kemerdekaan dan keadilan sejati hanya bertahan bila warga berani bersuara demi sesamanya.\" — Semangat Sila II & V"
+      },
+      bottomRight: {
+        title: "Perawat Empati & Musyawarah",
+        orientasi: "Kutub Harmoni Sosial · Empati & Inklusi",
+        strength: "Kamu mendahulukan keselamatan batin orang lain, sabar mendengar semua pihak, dan mencari jalan keluar yang tidak meninggalkan siapa pun di belakang.",
+        blindSpot: "Terlalu sabar mengakomodasi semua orang bisa membuat keputusan berjalan lambat atau mengaburkan batas ketika ada pelanggaran serius.",
+        balancer: "Sila 1 & Sila 5 — Tetapkan batas moral yang tegas agar kebaikan hatimu tidak dimanfaatkan untuk membiarkan ketidakadilan.",
+        thinkerQuote: "\"Ing ngarsa sung tuladha, ing madya mangun karsa, tut wuri handayani.\" — Ki Hadjar Dewantara"
+      }
+    }
+  },
+
   dilemmaScenarios: [
     {
       id: "dilema-taman",
@@ -21,19 +108,25 @@ window.PANCASILA_DATA = {
               label: "Buka Forum Dengar Pendapat",
               text: "Mengundang perwakilan warga, pedagang kecil, dan tokoh RT untuk duduk bersama sebelum mengambil keputusan.",
               delta: [5, 10, 10, 15, 5],
-              impact: "Kerakyatan (+15) dan Kemanusiaan (+10) menguat karena seluruh pihak merasa dihargai martabatnya dan dilibatkan sejak awal."
+              impact: "Kerakyatan (+15) dan Kemanusiaan (+10) menguat karena seluruh pihak merasa dihargai martabatnya dan dilibatkan sejak awal.",
+              hiddenRipple: "Warga dan pedagang yang ikut merancang solusi jauh lebih bersedia menjaga taman setelah selesai dibangun.",
+              reflection: "Mengapa proses mendengar sebelum memutuskan sering memakan waktu lebih lama, namun menghemat konflik di masa depan?"
             },
             {
               label: "Langsung Jalankan Usulan Mayoritas",
               text: "Mengikuti petisi warga terbanyak agar proyek cepat berjalan tanpa menunda anggaran.",
               delta: [0, -15, -10, -15, -20],
-              impact: "Proyek memang cepat dimulai, tetapi Keadilan Sosial (-20) dan Kerakyatan (-15) merosot karena nasib penghidupan 6 keluarga terabaikan."
+              impact: "Proyek memang cepat dimulai, tetapi Keadilan Sosial (-20) dan Kerakyatan (-15) merosot karena nasib penghidupan 6 keluarga terabaikan.",
+              hiddenRipple: "Sebulan kemudian, muncul rasa tidak percaya pada pengurus lingkungan dan sebagian pedagang kehilangan mata pencaharian.",
+              reflection: "Apakah suara terbanyak otomatis benar jika keputusan itu menutup sumber nafkah warga yang paling rentan?"
             },
             {
               label: "Tunda Proyek Tanpa Batas Waktu",
               text: "Membekukan seluruh rencana agar tidak ada pihak yang bertengkar.",
               delta: [5, 0, -5, -10, -5],
-              impact: "Konflik sesaat mereda, namun masalah ruang bermain anak dan kepastian usaha pedagang tetap menggantung."
+              impact: "Konflik sesaat mereda, namun masalah ruang bermain anak dan kepastian usaha pedagang tetap menggantung.",
+              hiddenRipple: "Lahan tetap kumuh dan ketidakpastian membuat pedagang maupun orang tua sama-sama kecewa.",
+              reflection: "Apakah menunda keputusan selalu berarti bijaksana, atau justru membiarkan masalah berlarut?"
             }
           ]
         },
@@ -45,19 +138,25 @@ window.PANCASILA_DATA = {
               label: "Tata Zonasi Terpadu (Taman + Pojok Kuliner)",
               text: "Membagi lahan secara proporsional: 70% ruang hijau & bermain aman, 30% kios tertata rapi bagi pedagang lama tanpa biaya sewa tinggi.",
               delta: [5, 10, 15, 10, 15],
-              impact: "Persatuan (+15) dan Keadilan Sosial (+15) melonjak karena kebutuhan anak bermain dan nafkah pedagang terpenuhi berdampingan."
+              impact: "Persatuan (+15) dan Keadilan Sosial (+15) melonjak karena kebutuhan anak bermain dan nafkah pedagang terpenuhi berdampingan.",
+              hiddenRipple: "Taman menjadi hidup dan aman karena pedagang ikut mengawasi anak-anak yang bermain di sekitarnya.",
+              reflection: "Bagaimana kreativitas tata ruang bisa mengubah konflik 'menang-kalah' menjadi saling menguntungkan?"
             },
             {
               label: "Pindahkan Pedagang ke Gang Belakang",
               text: "Memberi tempat pengganti di gang sempit yang jarang dilewati orang agar taman terlihat lebih luas.",
               delta: [0, -5, -5, 0, -15],
-              impact: "Sekilas tampak memberi solusi, namun Keadilan Sosial (-15) turun karena penghasilan pedagang anjlok di lokasi sepi."
+              impact: "Sekilas tampak memberi solusi, namun Keadilan Sosial (-15) turun karena penghasilan pedagang anjlok di lokasi sepi.",
+              hiddenRipple: "Dalam beberapa minggu, pedagang mulai kembali berjualan di trotoar karena kios di gang belakang sepi pembeli.",
+              reflection: "Mengapa solusi di atas kertas sering gagal jika tidak memperhatikan kebutuhan nyata penggunanya?"
             },
             {
               label: "Batasi Jam Berjualan Sangat Ketat",
               text: "Pedagang hanya boleh berjualan 2 jam di malam hari setelah taman ditutup.",
               delta: [0, -10, -5, -5, -10],
-              impact: "Jam operasional yang terlalu sempit menyulitkan pedagang memenuhi kebutuhan keluarga mereka."
+              impact: "Jam operasional yang terlalu sempit menyulitkan pedagang memenuhi kebutuhan keluarga mereka.",
+              hiddenRipple: "Hubungan antarwarga merenggang karena aturan terasa dibuat tanpa memahami ritme kerja pedagang kecil.",
+              reflection: "Apakah kita sudah menimbang dampak ekonomi harian sebelum mengetok sebuah aturan?"
             }
           ]
         },
@@ -69,19 +168,25 @@ window.PANCASILA_DATA = {
               label: "Atur Jadwal Fleksibel & Iuran Adil",
               text: "Memulai kerja bakti setelah jam ibadah pagi selesai, serta membuat aturan kebersihan bersama dengan iuran sesuai skala usaha.",
               delta: [15, 10, 10, 10, 10],
-              impact: "Ketuhanan (+15) terjaga lewat penghormatan waktu ibadah, dan seluruh nilai sila menyatu dalam tanggung jawab bersama."
+              impact: "Ketuhanan (+15) terjaga lewat penghormatan waktu ibadah, dan seluruh nilai sila menyatu dalam tanggung jawab bersama.",
+              hiddenRipple: "Warga dari berbagai latar belakang hadir lengkap saat kerja bakti tanpa ada yang merasa dikorbankan.",
+              reflection: "Mengapa kepekaan kecil terhadap waktu ibadah mampu memperkuat rasa persatuan seluruh kampung?"
             },
             {
               label: "Wajibkan Jam Kerja Bakti Tanpa Pengecualian",
               text: "Menetapkan pukul 06.00 pagi secara kaku dan mendenda siapa pun yang terlambat hadir.",
               delta: [-20, -10, -10, -10, 0],
-              impact: "Ketuhanan (-20) dan Persatuan (-10) terganggu karena aturan kaku menutup ruang bagi warga yang sedang beribadah pagi."
+              impact: "Ketuhanan (-20) dan Persatuan (-10) terganggu karena aturan kaku menutup ruang bagi warga yang sedang beribadah pagi.",
+              hiddenRipple: "Sebagian warga memilih membayar denda daripada hadir, sehingga semangat gotong royong berubah menjadi beban.",
+              reflection: "Kapan ketegasan aturan berubah menjadi ketidakpekaan terhadap hak beribadah sesama?"
             },
             {
               label: "Serahkan Kebersihan Sepenuhnya ke Pedagang",
               text: "Mewajibkan pedagang membersihkan seluruh taman sendirian meski pengunjung umum juga memakai taman.",
               delta: [0, -10, -10, -5, -15],
-              impact: "Rasa memiliki warga berkurang dan beban tidak adil membuat ketegangan muncul kembali."
+              impact: "Rasa memiliki warga berkurang dan beban tidak adil membuat ketegangan muncul kembali.",
+              hiddenRipple: "Pengunjung taman tidak merasa bertanggung jawab membuang sampah pada tempatnya.",
+              reflection: "Apakah adil membebankan akibat dari perilaku bersama kepada satu kelompok kecil saja?"
             }
           ]
         }
@@ -102,19 +207,25 @@ window.PANCASILA_DATA = {
               label: "Redam Hujatan & Cek Fakta Utuh",
               text: "Mengingatkan grup agar tidak menyebar data pribadi, lalu menemui petugas kebersihan dan siswa tersebut untuk mendengar kronologi lengkap.",
               delta: [10, 15, 10, 10, 5],
-              impact: "Kemanusiaan (+15) dan Ketuhanan (+10) terjaga: martabat manusia dilindungi dari penghakiman massal sebelum kebenaran terverifikasi."
+              impact: "Kemanusiaan (+15) dan Ketuhanan (+10) terjaga: martabat manusia dilindungi dari penghakiman massal sebelum kebenaran terverifikasi.",
+              hiddenRipple: "Anggota grup mulai menahan diri dan belajar menunggu fakta utuh sebelum menghakimi.",
+              reflection: "Apa bedanya kepedulian terhadap keadilan dengan kepuasan ikut menghujat di ruang digital?"
             },
             {
               label: "Ikut Bagikan Video Agar Cepat Viral",
               text: "Meneruskan potongan video ke grup lain supaya pelaku segera mendapat tekanan publik.",
               delta: [-10, -25, -15, -10, -10],
-              impact: "Kemanusiaan (-25) dan Persatuan (-15) jatuh tajam karena perundungan digital dan penyebaran informasi sepotong-sepotong."
+              impact: "Kemanusiaan (-25) dan Persatuan (-15) jatuh tajam karena perundungan digital dan penyebaran informasi sepotong-sepotong.",
+              hiddenRipple: "Jejak digital dan perundungan meluas ke keluarga siswa sebelum konteks lengkap pernah didengar.",
+              reflection: "Jika suatu hari kita berada dalam potongan video 12 detik tanpa konteks, bagaimana kita ingin diperlakukan?"
             },
             {
               label: "Hapus Pesan & Larang Pembahasan",
               text: "Mengunci kolom komentar grup sepenuhnya tanpa memberi penjelasan apa pun.",
               delta: [0, 0, -5, -15, -5],
-              impact: "Kegaduhan memang terhenti sesaat, namun Kerakyatan (-15) melemah dan memicu kecurigaan bahwa masalah ditutup-tutupi."
+              impact: "Kegaduhan memang terhenti sesaat, namun Kerakyatan (-15) melemah dan memicu kecurigaan bahwa masalah ditutup-tutupi.",
+              hiddenRipple: "Percakapan pindah ke grup-grup kecil di belakang layar dengan rumor yang lebih liar.",
+              reflection: "Mengapa pembungkaman tanpa dialog justru sering memperbesar kabar burung?"
             }
           ]
         },
@@ -126,19 +237,25 @@ window.PANCASILA_DATA = {
               label: "Mediasi Terbuka yang Memulihkan",
               text: "Mempertemukan keduanya dalam ruang aman untuk saling memahami, meminta maaf dengan tulus, dan memperbaiki alur pengumuman barang tertinggal.",
               delta: [10, 15, 15, 10, 10],
-              impact: "Persatuan (+15) dan Kemanusiaan (+15) pulih: kesalahan diakui secara jujur tanpa menghancurkan masa depan siapa pun."
+              impact: "Persatuan (+15) dan Kemanusiaan (+15) pulih: kesalahan diakui secara jujur tanpa menghancurkan masa depan siapa pun.",
+              hiddenRipple: "Sekolah membuat sistem penitipan barang hilang sehingga petugas dan siswa sama-sama terbantu.",
+              reflection: "Mengapa keadilan yang memulihkan sering jauh lebih bermakna daripada sekadar memberi hukuman?"
             },
             {
               label: "Bela Siswa Sepenuhnya Karena Alasan Medis",
               text: "Menganggap bentakan itu wajar dan meminta petugas kebersihan memaklumi saja tanpa permintaan maaf.",
               delta: [-5, -15, -5, -5, -20],
-              impact: "Keadilan Sosial (-20) dan Kemanusiaan (-15) terluka karena martabat petugas kebersihan dianggap lebih rendah."
+              impact: "Keadilan Sosial (-20) dan Kemanusiaan (-15) terluka karena martabat petugas kebersihan dianggap lebih rendah.",
+              hiddenRipple: "Pekerja sekolah merasa tidak dihargai dan enggan melapor jika menghadapi perlakuan kasar lagi.",
+              reflection: "Apakah alasan pribadi membenarkan kita melukai martabat pekerja yang berjasa setiap hari?"
             },
             {
               label: "Tetap Beri Hukuman Berat sebagai Efek Jera",
               text: "Menghukum siswa di depan umum agar grup pesan puas melihat sanksi tegas.",
               delta: [-5, -15, -10, -10, 0],
-              impact: "Penghukuman yang mempermalukan melukai nilai keberadaban meski niatnya menegakkan disiplin."
+              impact: "Penghukuman yang mempermalukan melukai nilai keberadaban meski niatnya menegakkan disiplin.",
+              hiddenRipple: "Siswa menarik diri dari lingkungan sekolah sementara akar masalah alur barang tertinggal tidak diperbaiki.",
+              reflection: "Apakah sanksi yang mempermalukan memperbaiki karakter, atau sekadar memuaskan kemarahan massa?"
             }
           ]
         },
@@ -150,19 +267,25 @@ window.PANCASILA_DATA = {
               label: "Bagikan Klarifikasi Santun & Pedoman Cek Fakta",
               text: "Menyampaikan ringkasan damai tanpa membuka aib, serta menyepakati etika bermedia sosial bersama seluruh anggota grup.",
               delta: [10, 10, 10, 15, 10],
-              impact: "Seluruh pilar Pancasila selaras: ruang digital menjadi lebih beradab, jujur, dan adil bagi semua."
+              impact: "Seluruh pilar Pancasila selaras: ruang digital menjadi lebih beradab, jujur, dan adil bagi semua.",
+              hiddenRipple: "Anggota grup terbiasa melakukan tabayyun atau verifikasi sebelum meneruskan informasi sensitif.",
+              reflection: "Bagaimana satu kebiasaan kecil memeriksa fakta sebelum berbagi ikut menjaga persatuan bangsa?"
             },
             {
               label: "Diamkan Saja Tanpa Klarifikasi",
               text: "Membiarkan masalah tenggelam sendiri agar tidak ramai lagi.",
               delta: [0, -5, -10, -5, 0],
-              impact: "Rumor lama berisiko tetap dipercaya oleh anggota yang hanya melihat potongan video awal."
+              impact: "Rumor lama berisiko tetap dipercaya oleh anggota yang hanya melihat potongan video awal.",
+              hiddenRipple: "Salah paham terus terbawa dalam pergaulan sehari-hari meskipun kedua pihak sudah berdamai.",
+              reflection: "Mengapa klarifikasi yang jujur tetap diperlukan setelah perdamaian terjadi?"
             },
             {
               label: "Terapkan Sensor Ketat Sepihak",
               text: "Mewajibkan semua pesan disetujui satu admin sebelum boleh terkirim selamanya.",
               delta: [0, 0, 0, -20, -5],
-              impact: "Kerakyatan (-20) menurun karena ruang dialog warga menjadi kaku dan tidak partisipatif."
+              impact: "Kerakyatan (-20) menurun karena ruang dialog warga menjadi kaku dan tidak partisipatif.",
+              hiddenRipple: "Forum resmi menjadi sepi dan aspirasi penting siswa tidak lagi tersampaikan.",
+              reflection: "Bagaimana menjaga kebebasan berpendapat tetap sehat tanpa membungkam suara warga?"
             }
           ]
         }
@@ -183,19 +306,25 @@ window.PANCASILA_DATA = {
               label: "Sisipkan Jeda Ibadah Secara Terencana",
               text: "Menjeda acara utama di jam ibadah dan menyediakan ruang tenang tanpa mengurangi total durasi tampil peserta.",
               delta: [20, 10, 10, 5, 5],
-              impact: "Ketuhanan (+20) berdiri kokoh tanpa mengorbankan kebersamaan seluruh warga sekolah."
+              impact: "Ketuhanan (+20) berdiri kokoh tanpa mengorbankan kebersamaan seluruh warga sekolah.",
+              hiddenRipple: "Siswa dari semua keyakinan merasa acara ini benar-benar disiapkan untuk mereka semua.",
+              reflection: "Mengapa toleransi paling terasa bukan dari pidato, melainkan dari jadwal yang menghormati sesama?"
             },
             {
               label: "Tetap Jalankan Acara Nonstop",
               text: "Mempersilakan yang beribadah keluar sebentar meski kehilangan giliran tampil.",
               delta: [-25, -10, -10, -5, -10],
-              impact: "Ketuhanan (-25) dan Keadilan (-10) merosot karena hak beribadah berbenturan dengan kesempatan tampil."
+              impact: "Ketuhanan (-25) dan Keadilan (-10) merosot karena hak beribadah berbenturan dengan kesempatan tampil.",
+              hiddenRipple: "Beberapa siswa akhirnya memilih tidak hadir sama sekali pada acara tahunan sekolah.",
+              reflection: "Apakah penghematan anggaran sewa sebanding dengan tersingkirnya kesempatan beribadah?"
             },
             {
               label: "Pisahkan Hari Berdasarkan Kelompok Agama",
               text: "Menggelar acara terpisah antarumat agar jadwal tidak bertabrakan.",
               delta: [5, 0, -20, -5, 0],
-              impact: "Jadwal memang aman, tetapi Persatuan (-20) melemah karena kehilangan momen bertemu dalam keberagaman."
+              impact: "Jadwal memang aman, tetapi Persatuan (-20) melemah karena kehilangan momen bertemu dalam keberagaman.",
+              hiddenRipple: "Setiap kelompok hanya mengenal budayanya sendiri dan jarak sosial antarsiswa melebar.",
+              reflection: "Apa beda hidup berdampingan yang terpisah dengan persatuan yang saling mengenal?"
             }
           ]
         },
@@ -207,19 +336,25 @@ window.PANCASILA_DATA = {
               label: "Kolaborasi Lintas Daerah di Panggung Utama",
               text: "Mengajak kelompok besar berkolaborasi dengan kelompok kecil dalam satu rangkaian cerita Nusantara.",
               delta: [5, 10, 20, 10, 10],
-              impact: "Persatuan (+20) menguat: keberagaman kecil tidak sekadar ditonton, melainkan dirangkul setara."
+              impact: "Persatuan (+20) menguat: keberagaman kecil tidak sekadar ditonton, melainkan dirangkul setara.",
+              hiddenRipple: "Penampil minoritas tumbuh percaya diri dan penonton belajar tradisi daerah baru dengan antusias.",
+              reflection: "Bagaimana kelompok besar bisa menggunakan kekuatannya untuk mengangkat suara yang sedikit?"
             },
             {
               label: "Taruh di Pojok Lapangan Pagi Hari",
               text: "Memberi slot waktu paling awal sebelum tamu undangan datang agar acara utama tetap meriah.",
               delta: [0, -10, -15, -5, -15],
-              impact: "Kesempatan tampil memang ada, namun terasa seperti pelengkap saja sehingga keadilan dan persatuan menurun."
+              impact: "Kesempatan tampil memang ada, namun terasa seperti pelengkap saja sehingga keadilan dan persatuan menurun.",
+              hiddenRipple: "Peserta merasa tampil hanya sebagai formalitas dan enggan ikut lagi tahun depan.",
+              reflection: "Apakah memberi ruang yang sepi sudah cukup disebut memberi kesempatan yang setara?"
             },
             {
               label: "Pilih Penampil Lewat Jumlah Like Media Sosial",
               text: "Hanya 3 budaya dengan suara terbanyak di voting online yang boleh naik panggung.",
               delta: [0, -5, -20, -10, -15],
-              impact: "Kelompok minoritas tersingkir dari panggung dan kekayaan budaya daerah lain hilang."
+              impact: "Kelompok minoritas tersingkir dari panggung dan kekayaan budaya daerah lain hilang.",
+              hiddenRipple: "Acara berubah menjadi kontes popularitas yang mengulang budaya dominan saja.",
+              reflection: "Mengapa suara terbanyak dalam budaya tidak boleh menghapus hak tampil budaya yang lebih kecil?"
             }
           ]
         },
@@ -231,19 +366,25 @@ window.PANCASILA_DATA = {
               label: "Realokasi Dekorasi untuk Jalur Landai (Ramp)",
               text: "Mengurangi hiasan panggung yang mahal demi membuat jalur landai yang aman bagi kursi roda.",
               delta: [5, 15, 10, 10, 20],
-              impact: "Keadilan Sosial (+20) dan Kemanusiaan (+15) memuncak: panggung benar-benar ramah untuk semua warga."
+              impact: "Keadilan Sosial (+20) dan Kemanusiaan (+15) memuncak: panggung benar-benar ramah untuk semua warga.",
+              hiddenRipple: "Standar acara sekolah berubah selamanya: aksesibilitas menjadi syarat wajib, bukan tambahan.",
+              reflection: "Apa artinya kemegahan sebuah panggung jika masih ada satu teman yang tidak bisa menaikinya?"
             },
             {
               label: "Pertahankan Dekorasi Megah & Beri Hadiah di Bawah",
               text: "Panitia turun menyerahkan piala di bawah panggung agar dekorasi tetap terlihat mewah di foto.",
               delta: [0, -15, -10, 0, -20],
-              impact: "Mengutamakan tampilan visual dibanding akses setara membuat warga disabilitas terasa dibedakan."
+              impact: "Mengutamakan tampilan visual dibanding akses setara membuat warga disabilitas terasa dibedakan.",
+              hiddenRipple: "Teman pengguna kursi roda merasa kemampuannya dirayakan terpisah dari teman-teman lainnya.",
+              reflection: "Mana yang lebih berharga: foto panggung yang megah atau martabat yang setara?"
             },
             {
               label: "Minta Teman Mengangkat Kursi Roda ke Atas",
               text: "Mengangkat kursi roda beramai-ramai menaiki tangga sempit.",
               delta: [0, -10, 0, -5, -10],
-              impact: "Niatnya membantu, namun berisiko terhadap keselamatan dan mengurangi kemandirian teman disabilitas."
+              impact: "Niatnya membantu, namun berisiko terhadap keselamatan dan mengurangi kemandirian teman disabilitas.",
+              hiddenRipple: "Penerima penghargaan merasa cemas dan bergantung secara fisik padahal akses mandiri bisa dirancang.",
+              reflection: "Mengapa akses yang mandiri jauh lebih memuliakan daripada bantuan darurat yang berisiko?"
             }
           ]
         }

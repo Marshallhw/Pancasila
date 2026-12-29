@@ -10,6 +10,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("pancasila-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
 
@@ -39,9 +49,10 @@
 
       <nav class="main-nav" aria-label="Navigasi utama">
         <a href="#pengantar" class="nav-link active" data-section="pengantar">Pengantar</a>
-        <a href="#kompas-dilema" class="nav-link" data-section="kompas-dilema">Kompas Dilema</a>
-        <a href="#jejaring-sila" class="nav-link" data-section="jejaring-sila">Jejaring Sila</a>
-        <a href="#bangun-perisai" class="nav-link" data-section="bangun-perisai">Bangun Perisai</a>
+        <a href="#kompas-moral" class="nav-link" data-section="kompas-moral">Kompas Moral</a>
+        <a href="#kompas-dilema" class="nav-link" data-section="kompas-dilema">Uji Dilema</a>
+        <a href="#jejaring-sila" class="nav-link" data-section="jejaring-sila">Jejaring</a>
+        <a href="#bangun-perisai" class="nav-link" data-section="bangun-perisai">Perisai</a>
         <a href="#garuda" class="nav-link" data-section="garuda">Garuda</a>
         <a href="#lima-sila" class="nav-link" data-section="lima-sila">Lima Sila</a>
         <a href="#sejarah" class="nav-link" data-section="sejarah">Sejarah</a>
@@ -49,6 +60,28 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Ganti ke mode gelap">
+          <span class="icon-moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span class="icon-sun" aria-hidden="true" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </span>
+          <span class="hide-xs" id="themeToggleLabel">Gelap</span>
+        </button>
+
         <button type="button" class="progress-pill" id="progressPillBtn" aria-expanded="false" aria-controls="progressPopover">
           <span class="progress-ring" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="28" height="28">
@@ -76,7 +109,8 @@
       </div>
       <p class="popover-sub">Selesaikan simulasi dan eksplorasi materi di bawah ini.</p>
       <ul class="checklist" id="progressChecklist">
-        <li data-track="dilema"><span class="check-dot" aria-hidden="true"></span>Kompas Dilema Etis (<span id="trackDilemaCount">0/3</span>)</li>
+        <li data-track="moral"><span class="check-dot" aria-hidden="true"></span>Kalibrasi Kompas Moral (<span id="trackMoralCount">0/4</span>)</li>
+        <li data-track="dilema"><span class="check-dot" aria-hidden="true"></span>Uji Dilema 3 Babak (<span id="trackDilemaCount">0/3</span>)</li>
         <li data-track="jejaring"><span class="check-dot" aria-hidden="true"></span>Jejaring Keseimbangan Sila (<span id="trackJejaringCount">1/3</span>)</li>
         <li data-track="perisai"><span class="check-dot" aria-hidden="true"></span>Bangun Perisai Pancasila (<span id="trackPerisaiCount">0/5</span>)</li>
         <li data-track="video"><span class="check-dot" aria-hidden="true"></span>Menyimak pengantar visual</li>
@@ -91,13 +125,14 @@
   <div class="mobile-drawer" id="mobileDrawer" hidden>
     <nav aria-label="Navigasi seluler">
       <a href="#pengantar" class="drawer-link" data-section="pengantar">01 · Pengantar Visual</a>
-      <a href="#kompas-dilema" class="drawer-link" data-section="kompas-dilema">02 · Kompas Dilema Nusantara</a>
-      <a href="#jejaring-sila" class="drawer-link" data-section="jejaring-sila">03 · Jejaring Keseimbangan Sila</a>
-      <a href="#bangun-perisai" class="drawer-link" data-section="bangun-perisai">04 · Bangun Perisai Pancasila</a>
-      <a href="#garuda" class="drawer-link" data-section="garuda">05 · Lambang Garuda Pancasila</a>
-      <a href="#lima-sila" class="drawer-link" data-section="lima-sila">06 · Makna Lima Sila</a>
-      <a href="#sejarah" class="drawer-link" data-section="sejarah">07 · Linimasa Sejarah 1945</a>
-      <a href="#kuis" class="drawer-link" data-section="kuis">08 · Kuis Pemahaman</a>
+      <a href="#kompas-moral" class="drawer-link" data-section="kompas-moral">02 · Kompas Moral Pancasila</a>
+      <a href="#kompas-dilema" class="drawer-link" data-section="kompas-dilema">03 · Uji Dilema 3 Babak</a>
+      <a href="#jejaring-sila" class="drawer-link" data-section="jejaring-sila">04 · Jejaring Keseimbangan Sila</a>
+      <a href="#bangun-perisai" class="drawer-link" data-section="bangun-perisai">05 · Bangun Perisai Pancasila</a>
+      <a href="#garuda" class="drawer-link" data-section="garuda">06 · Lambang Garuda Pancasila</a>
+      <a href="#lima-sila" class="drawer-link" data-section="lima-sila">07 · Makna Lima Sila</a>
+      <a href="#sejarah" class="drawer-link" data-section="sejarah">08 · Linimasa Sejarah 1945</a>
+      <a href="#kuis" class="drawer-link" data-section="kuis">09 · Kuis Pemahaman</a>
     </nav>
   </div>
 
@@ -117,21 +152,21 @@
           </p>
 
           <div class="hero-cta-group">
-            <a href="#kompas-dilema" class="btn btn-primary">
-              Uji Kompas Dilema
+            <a href="#kompas-moral" class="btn btn-primary">
+              Kalibrasi Kompas Moral
               <span aria-hidden="true">&rarr;</span>
             </a>
-            <a href="#bangun-perisai" class="btn btn-secondary">Bangun Perisai</a>
+            <a href="#kompas-dilema" class="btn btn-secondary">Uji Dilema Nyata</a>
           </div>
 
           <dl class="hero-facts">
             <div class="fact-item">
-              <dt>Radar 5 Sumbu</dt>
-              <dd>Simulasi dilema 3 babak</dd>
+              <dt>Kompas Moral</dt>
+              <dd>Peta nurani &amp; titik buta etika</dd>
             </div>
             <div class="fact-item">
-              <dt>Jejaring Sila</dt>
-              <dd>Uji dampak jika 1 sila hilang</dd>
+              <dt>Dilema 3 Lapis</dt>
+              <dd>Radar 5 sila &amp; efek tersembunyi</dd>
             </div>
             <div class="fact-item">
               <dt>Perisai &amp; Janji</dt>
@@ -254,15 +289,109 @@
     </section>
 
     <!-- =========================================================
-         02 · KONSEP BARU UNGGULAN: KOMPAS DILEMA NUSANTARA (RADAR 5 SILA)
+         02 · KONSEP BARU MENDALAM: KOMPAS MORAL PANCASILA
          ========================================================= -->
-    <section id="kompas-dilema" class="section section-alt">
+    <section id="kompas-moral" class="section section-alt">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">02 · Konsep Baru · Laboratorium Etika</div>
-          <h2 class="section-title">Kompas <em>Dilema Nusantara</em></h2>
+          <div class="section-index">02 · Konsep Baru · Refleksi Nurani</div>
+          <h2 class="section-title">Kompas <em>Moral Pancasila</em></h2>
           <p class="section-subtitle">
-            Di dunia nyata, masalah jarang hitam-putih. Ambil peran dalam simulasi tiga babak, pilih jalan keluar, dan lihat bagaimana bentuk <strong>Radar Lima Sila</strong> bergeser mengikuti setiap keputusanmu.
+            Tidak ada skor benar atau salah di sini. Tentukan posisimu pada empat ketegangan nilai yang sama-sama mulia, amati ke mana jarum kompas moralmu bergerak, dan kenali <strong>titik buta (blind spot)</strong> yang perlu dijaga.
+          </p>
+        </div>
+
+        <div class="moral-layout">
+          <!-- Kolom Kiri: Piringan Kompas Moral SVG + Jarum Bergerak -->
+          <div class="moral-dial-card reveal">
+            <div class="moral-dial-head">
+              <span>Arah Kompas Nurani</span>
+              <strong id="moralOrientasiBadge">Pusat Keseimbangan</strong>
+            </div>
+
+            <div class="moral-svg-wrap">
+              <svg viewBox="-38 -12 456 404" class="moral-svg" id="moralSvg" role="img" aria-label="Kompas Moral Pancasila dengan jarum penunjuk kecenderungan etika">
+                <!-- Piringan Kompas -->
+                <circle class="svg-dial-bg" cx="190" cy="190" r="134" />
+                <circle class="svg-grid-ring" cx="190" cy="190" r="90" stroke-dasharray="4 4" />
+                <circle class="svg-grid-ring" cx="190" cy="190" r="45" />
+
+                <!-- Sumbu Silang Kuadran -->
+                <line class="svg-grid-axis" x1="190" y1="56" x2="190" y2="324" />
+                <line class="svg-grid-axis" x1="56" y1="190" x2="324" y2="190" />
+
+                <!-- Tanda Derajat Kompas -->
+                <line class="svg-tick-north" x1="190" y1="56" x2="190" y2="66" stroke-width="3" />
+                <line class="svg-tick" x1="324" y1="190" x2="314" y2="190" stroke-width="2.5" />
+                <line class="svg-tick" x1="190" y1="324" x2="190" y2="314" stroke-width="2.5" />
+                <line class="svg-tick" x1="56" y1="190" x2="66" y2="190" stroke-width="2.5" />
+
+                <!-- Label 4 Kutub Etika -->
+                <text x="190" y="28" text-anchor="middle" class="moral-pole-label">Aturan &amp; Prinsip</text>
+                <text x="190" y="356" text-anchor="middle" class="moral-pole-label">Empati &amp; Inklusi</text>
+                <text x="44" y="185" text-anchor="end" class="moral-pole-label">
+                  <tspan x="44" dy="0">Prinsip</tspan>
+                  <tspan x="44" dy="16">Kritis</tspan>
+                </text>
+                <text x="336" y="185" text-anchor="start" class="moral-pole-label">
+                  <tspan x="336" dy="0">Harmoni</tspan>
+                  <tspan x="336" dy="16">Sosial</tspan>
+                </text>
+
+                <!-- Titik Posisi Moral -->
+                <circle id="moralPlotDot" cx="190" cy="190" r="8" fill="#2F6B4F" stroke="#FAF6EF" stroke-width="2.5" />
+
+                <!-- Jarum Kompas Berputar -->
+                <g id="moralNeedleGroup" class="moral-needle" transform="rotate(0 190 190)">
+                  <polygon class="needle-north" points="190,82 198,190 182,190" />
+                  <polygon class="needle-south" points="190,298 197,190 183,190" />
+                  <circle class="needle-pivot" cx="190" cy="190" r="10" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Profil Mendalam Hasil Kalibrasi -->
+            <div class="moral-diagnosis" id="moralDiagnosis" aria-live="polite">
+              <h3 id="moralArchTitle">Penyeimbang Kontekstual Pancasila</h3>
+              <p id="moralArchStrength"></p>
+              <div class="moral-insight-block insight-blindspot">
+                <strong>Titik Buta yang Perlu Diwaspadai:</strong>
+                <p id="moralArchBlindspot"></p>
+              </div>
+              <div class="moral-insight-block insight-balancer">
+                <strong>Penyeimbang Nilai Sila:</strong>
+                <p id="moralArchBalancer"></p>
+              </div>
+              <blockquote class="moral-thinker-quote" id="moralThinkerQuote"></blockquote>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: 4 Kalibrator Ketegangan Moral (Ketuk 1-5) -->
+          <div class="moral-tensions-panel reveal">
+            <div class="moral-tensions-head">
+              <h3>Timbang 4 Ketegangan Nilai</h3>
+              <button type="button" class="btn btn-outline btn-compact" id="moralResetBtn">Reset ke Tengah</button>
+            </div>
+            <p class="moral-tensions-sub">
+              Geser atau ketuk angka <strong>1 sampai 5</strong> pada setiap ketegangan. Perhatikan bagaimana arah jarum dan titik buta moralmu berubah seketika.
+            </p>
+
+            <div class="moral-tensions-list" id="moralTensionsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         03 · KONSEP BARU: UJI DILEMA 3 BABAK & RADAR 5 SILA
+         ========================================================= -->
+    <section id="kompas-dilema" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-index">03 · Uji Dilema · Efek Riak 3 Lapis</div>
+          <h2 class="section-title">Uji Kompasmu di <em>Dilema Nyata</em></h2>
+          <p class="section-subtitle">
+            Ambil peran dalam simulasi tiga babak, lihat pergeseran <strong>Radar Lima Sila</strong>, dan bongkar dampak seketika hingga efek jangka panjang yang sering tersembunyi.
           </p>
         </div>
 
@@ -279,19 +408,19 @@
             <div class="radar-svg-wrap">
               <svg viewBox="-28 0 436 335" class="radar-svg" id="radarSvg" role="img" aria-label="Grafik radar lima sumbu nilai Pancasila berdasarkan keputusan pengguna">
                 <!-- Jaring Latar Segi Lima (skala 33%, 66%, 100%) -->
-                <polygon points="190,136 227,163 213,206 167,206 153,163" fill="none" stroke="rgba(43,38,34,0.14)" stroke-width="1.5" />
-                <polygon points="190,97 264,151 236,238 144,238 116,151" fill="none" stroke="rgba(43,38,34,0.18)" stroke-width="1.5" />
-                <polygon points="190,58 302,139 259,270 121,270 78,139" fill="none" stroke="rgba(43,38,34,0.24)" stroke-width="2" />
+                <polygon class="svg-grid-ring" points="190,136 227,163 213,206 167,206 153,163" />
+                <polygon class="svg-grid-ring" points="190,97 264,151 236,238 144,238 116,151" />
+                <polygon class="svg-grid-ring" points="190,58 302,139 259,270 121,270 78,139" />
 
                 <!-- Garis Sumbu ke Pusat (190, 175) -->
-                <line x1="190" y1="175" x2="190" y2="58" stroke="rgba(43,38,34,0.2)" stroke-width="1.5" />
-                <line x1="190" y1="175" x2="302" y2="139" stroke="rgba(43,38,34,0.2)" stroke-width="1.5" />
-                <line x1="190" y1="175" x2="259" y2="270" stroke="rgba(43,38,34,0.2)" stroke-width="1.5" />
-                <line x1="190" y1="175" x2="121" y2="270" stroke="rgba(43,38,34,0.2)" stroke-width="1.5" />
-                <line x1="190" y1="175" x2="78" y2="139" stroke="rgba(43,38,34,0.2)" stroke-width="1.5" />
+                <line class="svg-grid-axis" x1="190" y1="175" x2="190" y2="58" />
+                <line class="svg-grid-axis" x1="190" y1="175" x2="302" y2="139" />
+                <line class="svg-grid-axis" x1="190" y1="175" x2="259" y2="270" />
+                <line class="svg-grid-axis" x1="190" y1="175" x2="121" y2="270" />
+                <line class="svg-grid-axis" x1="190" y1="175" x2="78" y2="139" />
 
                 <!-- Garis Acuan Ideal Seimbang (85%) -->
-                <polygon points="190,75 285,144 249,256 131,256 95,144" fill="none" stroke="#2F6B4F" stroke-width="1.8" stroke-dasharray="5 5" />
+                <polygon class="svg-ideal-poly" points="190,75 285,144 249,256 131,256 95,144" stroke-dasharray="5 5" />
 
                 <!-- Poligon Skor Live Pengguna -->
                 <polygon id="radarUserPoly" class="radar-user-poly" points="190,105 257,153 231,232 149,232 123,153" />
@@ -334,8 +463,18 @@
               <div class="dilemma-choices" id="dilemmaChoices"></div>
 
               <div class="dilemma-impact" id="dilemmaImpact" hidden aria-live="polite">
-                <strong>Dampak Keputusan:</strong>
-                <p id="dilemmaImpactText"></p>
+                <div class="impact-layer">
+                  <strong>1. Dampak Seketika (Hari Ini)</strong>
+                  <p id="dilemmaImpactText"></p>
+                </div>
+                <div class="impact-layer impact-ripple">
+                  <strong>2. Efek Tersembunyi (Jangka Panjang)</strong>
+                  <p id="dilemmaImpactRipple"></p>
+                </div>
+                <div class="impact-layer impact-question">
+                  <strong>3. Pertanyaan Refleksi Nurani</strong>
+                  <p id="dilemmaImpactReflection"></p>
+                </div>
               </div>
 
               <div class="dilemma-actions">
@@ -365,12 +504,12 @@
     </section>
 
     <!-- =========================================================
-         03 · KONSEP BARU: JEJARING KESEIMBANGAN LIMA SILA
+         04 · KONSEP BARU: JEJARING KESEIMBANGAN LIMA SILA
          ========================================================= -->
-    <section id="jejaring-sila" class="section">
+    <section id="jejaring-sila" class="section section-alt">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">03 · Konsep Baru · Simulasi Keterkaitan</div>
+          <div class="section-index">04 · Simulasi Keterkaitan</div>
           <h2 class="section-title">Bagaimana Jika <em>Satu Sila Diabaikan?</em></h2>
           <p class="section-subtitle">
             Kelima sila bekerja sebagai satu kesatuan yang saling menopang. Pilih satu peristiwa nyata, lalu coba matikan salah satu sila untuk melihat bagaimana keseimbangan sosialnya ikut retak.
@@ -388,7 +527,7 @@
 
             <div class="jejaring-svg-wrap">
               <svg viewBox="0 0 360 340" class="jejaring-svg" id="jejaringSvg" role="img" aria-label="Diagram keterkaitan lima sila pada satu peristiwa">
-                <polygon points="180,58 292,140 249,272 111,272 68,140" fill="none" stroke="rgba(43, 38, 34, 0.14)" stroke-width="2" />
+                <polygon class="svg-grid-ring" points="180,58 292,140 249,272 111,272 68,140" />
 
                 <line id="jLine1" class="j-line is-on" x1="180" y1="58" x2="180" y2="176" />
                 <line id="jLine2" class="j-line is-on" x1="292" y1="140" x2="180" y2="176" />
@@ -397,8 +536,8 @@
                 <line id="jLine5" class="j-line is-on" x1="68" y1="140" x2="180" y2="176" />
 
                 <g class="j-center">
-                  <circle cx="180" cy="176" r="52" fill="#FAF6EF" stroke="#2B2622" stroke-width="3" />
-                  <text id="jCenterLabel" x="180" y="171" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#2B2622">
+                  <circle class="svg-center-circle" cx="180" cy="176" r="52" />
+                  <text id="jCenterLabel" class="svg-center-text" x="180" y="171" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="bold">
                     <tspan x="180" dy="0">Banjir</tspan>
                     <tspan x="180" dy="18">Kampung</tspan>
                   </text>
@@ -456,12 +595,12 @@
     </section>
 
     <!-- =========================================================
-         04 · KONSEP LAMA (DARI PANCASILA-MAIN): BANGUN PERISAI PANCASILA
+         05 · KONSEP LAMA (DARI PANCASILA-MAIN): BANGUN PERISAI PANCASILA
          ========================================================= -->
-    <section id="bangun-perisai" class="section section-alt">
+    <section id="bangun-perisai" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">04 · Merakit Lambang</div>
+          <div class="section-index">05 · Merakit Lambang</div>
           <h2 class="section-title">Bangun <em>Perisai Pancasila</em></h2>
           <p class="section-subtitle">
             Perisai ini masih berupa garis luar yang kosong. Selesaikan lima tantangan sikap di sebelah kanan agar tiap lambang muncul di posisi resminya pada perisai.
@@ -622,12 +761,12 @@
     </section>
 
     <!-- =========================================================
-         05 · ANATOMI GARUDA PANCASILA (DARI PANCASILA-MAIN)
+         06 · ANATOMI GARUDA PANCASILA (DARI PANCASILA-MAIN)
          ========================================================= -->
-    <section id="garuda" class="section">
+    <section id="garuda" class="section section-alt">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">05 · Lambang Negara</div>
+          <div class="section-index">06 · Lambang Negara</div>
           <h2 class="section-title">Bedah Simbol <em>Garuda Pancasila</em></h2>
           <p class="section-subtitle">
             Setiap helai bulu, perisai, dan pita pada lambang negara menyimpan catatan sejarah kemerdekaan. Ketuk nomor pada gambar atau pilih bagian di bawahnya.
@@ -719,12 +858,12 @@
     </section>
 
     <!-- =========================================================
-         06 · EKSPLORASI LIMA SILA
+         07 · EKSPLORASI LIMA SILA
          ========================================================= -->
-    <section id="lima-sila" class="section section-alt">
+    <section id="lima-sila" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">06 · Makna &amp; Nilai</div>
+          <div class="section-index">07 · Makna &amp; Nilai</div>
           <h2 class="section-title">Mengenal <em>Lima Sila</em> Lebih Dekat</h2>
           <p class="section-subtitle">
             Pilih setiap sila untuk membaca arti lambang, nilai utamanya, serta contoh penerapannya di keluarga, sekolah, dan masyarakat.
@@ -782,12 +921,12 @@
     </section>
 
     <!-- =========================================================
-         07 · LINIMASA SEJARAH LAHIRNYA PANCASILA
+         08 · LINIMASA SEJARAH LAHIRNYA PANCASILA
          ========================================================= -->
-    <section id="sejarah" class="section">
+    <section id="sejarah" class="section section-alt">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">07 · Jejak 1945</div>
+          <div class="section-index">08 · Jejak 1945</div>
           <h2 class="section-title">Linimasa <em>Lahirnya Pancasila</em></h2>
           <p class="section-subtitle">
             Pancasila dirumuskan melalui diskusi panjang dan kompromi para pendiri bangsa sejak sidang BPUPKI hingga disahkan oleh PPKI.
@@ -820,12 +959,12 @@
     </section>
 
     <!-- =========================================================
-         08 · KUIS PEMAHAMAN
+         09 · KUIS PEMAHAMAN
          ========================================================= -->
-    <section id="kuis" class="section section-alt">
+    <section id="kuis" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">08 · Uji Pemahaman</div>
+          <div class="section-index">09 · Uji Pemahaman</div>
           <h2 class="section-title">Kuis <em>Refleksi Pancasila</em></h2>
           <p class="section-subtitle">
             Jawab enam pertanyaan singkat berikut untuk melihat pemahamanmu tentang simbol, sejarah, dan penerapan nilai Pancasila.
@@ -860,7 +999,7 @@
             <p class="result-message" id="resultMessage"></p>
             <div class="result-actions">
               <button type="button" class="btn btn-primary" id="quizRetryBtn">Ulangi Kuis</button>
-              <a href="#kompas-dilema" class="btn btn-secondary">Kembali ke Kompas Dilema</a>
+              <a href="#kompas-moral" class="btn btn-secondary">Kembali ke Kompas Moral</a>
             </div>
           </div>
         </div>
@@ -877,7 +1016,8 @@
       </div>
       <div class="footer-links">
         <a href="#pengantar">Pengantar</a>
-        <a href="#kompas-dilema">Kompas Dilema</a>
+        <a href="#kompas-moral">Kompas Moral</a>
+        <a href="#kompas-dilema">Uji Dilema</a>
         <a href="#jejaring-sila">Jejaring Sila</a>
         <a href="#bangun-perisai">Bangun Perisai</a>
         <a href="#garuda">Garuda</a>

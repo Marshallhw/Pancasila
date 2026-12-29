@@ -30,6 +30,20 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Mode Gelap Nusantara (Tanpa glow, tanpa kaca, kontras tinggi & ramah mata) */
+html[data-theme="dark"] {
+  --bg-paper: #1B1816;
+  --bg-paper-alt: #24201D;
+  --bg-surface: #2B2622;
+  --text-ink: #FAF6EF;
+  --text-muted: #CFC6BA;
+  --accent-red: #D9483B;
+  --accent-gold: #D99A2B;
+  --accent-green: #4C9A73;
+  --hairline: rgba(250, 246, 239, 0.16);
+  --hairline-strong: rgba(250, 246, 239, 0.32);
+}
+
 *,
 *::before,
 *::after {
@@ -162,7 +176,7 @@ a {
   font-size: 1rem;
   font-weight: 500;
   min-height: 44px;
-  padding: 8px 11px;
+  padding: 8px 8px;
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
@@ -184,7 +198,38 @@ a {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--bg-paper-alt);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--text-ink);
+}
+
+.theme-toggle-btn .icon-moon,
+.theme-toggle-btn .icon-sun {
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-toggle-btn .icon-moon[hidden],
+.theme-toggle-btn .icon-sun[hidden] {
+  display: none;
 }
 
 .progress-pill {
@@ -211,7 +256,7 @@ a {
 
 .ring-bg {
   fill: none;
-  stroke: rgba(43, 38, 34, 0.16);
+  stroke: var(--hairline);
   stroke-width: 4;
 }
 
@@ -772,7 +817,254 @@ a {
 }
 
 /* ==========================================================================
-   02 · KOMPAS DILEMA NUSANTARA (RADAR 5 SILA)
+   02 · KOMPAS MORAL PANCASILA (PIRINGAN JARUM & KALIBRASI NURANI)
+   ========================================================================== */
+
+.moral-layout {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+}
+
+.moral-dial-card,
+.moral-tensions-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  padding: 24px;
+}
+
+.moral-dial-head,
+.moral-tensions-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.moral-dial-head span {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.moral-dial-head strong {
+  color: var(--accent-red);
+}
+
+.moral-tensions-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+}
+
+.moral-tensions-sub {
+  margin: 0 0 18px;
+  color: var(--text-muted);
+}
+
+/* SVG Responsif Mode Terang & Gelap */
+.svg-dial-bg {
+  fill: var(--bg-paper);
+  stroke: var(--text-ink);
+  stroke-width: 2.5;
+}
+
+.svg-grid-ring {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1.5;
+}
+
+.svg-grid-axis {
+  stroke: var(--hairline-strong);
+  stroke-width: 1.5;
+}
+
+.svg-tick {
+  stroke: var(--text-ink);
+}
+
+.svg-tick-north {
+  stroke: var(--accent-red);
+}
+
+.needle-north {
+  fill: var(--accent-red);
+}
+
+.needle-south {
+  fill: var(--text-ink);
+  opacity: 0.35;
+}
+
+.needle-pivot {
+  fill: var(--accent-gold);
+  stroke: var(--text-ink);
+  stroke-width: 2.5;
+}
+
+.svg-ideal-poly {
+  fill: none;
+  stroke: var(--accent-green);
+  stroke-width: 1.8;
+}
+
+.svg-center-circle {
+  fill: var(--bg-paper);
+  stroke: var(--text-ink);
+  stroke-width: 3;
+}
+
+.svg-center-text {
+  fill: var(--text-ink);
+}
+
+.moral-svg-wrap {
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.moral-pole-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text-ink);
+}
+
+.moral-needle {
+  transition: transform 0.45s var(--ease-out);
+}
+
+#moralPlotDot {
+  transition: cx 0.4s var(--ease-out), cy 0.4s var(--ease-out);
+}
+
+.moral-diagnosis {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  gap: 12px;
+}
+
+.moral-diagnosis h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  color: var(--text-ink);
+}
+
+.moral-diagnosis > p {
+  margin: 0;
+}
+
+.moral-insight-block {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  border-left: 4px solid var(--accent-gold);
+}
+
+.moral-insight-block.insight-blindspot {
+  border-left-color: var(--accent-red);
+}
+
+.moral-insight-block.insight-balancer {
+  border-left-color: var(--accent-green);
+}
+
+.moral-insight-block strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.moral-insight-block p {
+  margin: 0;
+}
+
+.moral-thinker-quote {
+  margin: 4px 0 0;
+  padding: 12px 16px;
+  background: var(--bg-paper-alt);
+  border-left: 4px solid var(--text-ink);
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.moral-tensions-list {
+  display: grid;
+  gap: 16px;
+}
+
+.tension-card {
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  border: 1px solid var(--hairline-strong);
+  display: grid;
+  gap: 10px;
+}
+
+.tension-kicker {
+  font-weight: 700;
+  color: var(--accent-red);
+}
+
+.tension-question {
+  margin: 0;
+  font-weight: 600;
+}
+
+.tension-poles {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+.tension-poles span:last-child {
+  text-align: right;
+}
+
+.tension-scale-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.tension-step-btn {
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--hairline-strong);
+  background: var(--bg-surface);
+  color: var(--text-ink);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.tension-step-btn:hover {
+  border-color: var(--text-ink);
+}
+
+.tension-step-btn.active {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  color: var(--bg-paper);
+}
+
+.tension-current-label {
+  margin: 0;
+  color: var(--accent-green);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   03 · UJI DILEMA 3 BABAK & RADAR 5 SILA
    ========================================================================== */
 
 .dilemma-tabs {
@@ -993,15 +1285,30 @@ a {
   background: var(--bg-paper);
   border-left: 4px solid var(--accent-green);
   margin-bottom: 18px;
+  display: grid;
+  gap: 12px;
 }
 
-.dilemma-impact strong {
+.impact-layer strong {
   display: block;
   margin-bottom: 4px;
   color: var(--accent-green);
 }
 
-.dilemma-impact p {
+.impact-layer.impact-ripple strong {
+  color: var(--accent-red);
+}
+
+.impact-layer.impact-question {
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.impact-layer.impact-question strong {
+  color: var(--text-ink);
+}
+
+.impact-layer p {
   margin: 0;
 }
 
@@ -1101,7 +1408,8 @@ a {
   font-family: var(--font-serif);
   font-size: 22px;
   font-weight: 700;
-  fill: rgba(43, 38, 34, 0.32);
+  fill: var(--text-muted);
+  opacity: 0.55;
   transition: opacity 0.25s ease;
 }
 
@@ -1119,15 +1427,15 @@ a {
 }
 
 .shield-region.is-unlocked .region-red {
-  fill: var(--accent-red);
+  fill: #B3261E;
 }
 
 .shield-region.is-unlocked .region-light {
-  fill: var(--bg-paper);
+  fill: #FAF6EF;
 }
 
 .shield-region.is-unlocked .region-ink {
-  fill: var(--text-ink);
+  fill: #2B2622;
 }
 
 .shield-region.is-active .region-bg {
@@ -2753,6 +3061,11 @@ a {
     gap: 32px;
   }
 
+  .moral-layout {
+    grid-template-columns: 0.94fr 1.06fr;
+    gap: 32px;
+  }
+
   .jejaring-layout {
     grid-template-columns: 0.9fr 1.1fr;
     gap: 32px;
@@ -2779,7 +3092,7 @@ a {
   }
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1220px) {
   .main-nav {
     display: flex;
   }

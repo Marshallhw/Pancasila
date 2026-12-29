@@ -16,6 +16,13 @@
      1. STATE & PELACAK PROGRES
      ======================================================================== */
   const state = {
+    moralValues: {
+      "t-ketuhanan": 3,
+      "t-kemanusiaan": 3,
+      "t-persatuan": 3,
+      "t-kerakyatan": 3
+    },
+    moralTouched: new Set(),
     dilemaCompleted: new Set(),
     activeDilemaIdx: 0,
     dilemaStageIdx: 0,
@@ -58,6 +65,7 @@
     percentText: document.getElementById("progressPercent"),
     ringFill: document.getElementById("progressRingFill"),
     checklist: document.getElementById("progressChecklist"),
+    moralCount: document.getElementById("trackMoralCount"),
     dilemaCount: document.getElementById("trackDilemaCount"),
     perisaiCount: document.getElementById("trackPerisaiCount"),
     garudaCount: document.getElementById("trackGarudaCount"),
@@ -68,6 +76,7 @@
 
   function updateExplorationProgress() {
     const totalUnits =
+      DATA.moralCompass.tensions.length +
       DATA.dilemmaScenarios.length +
       DATA.perisaiChallenges.challenges.length +
       1 +
@@ -78,6 +87,7 @@
       1;
 
     const doneUnits =
+      state.moralTouched.size +
       state.dilemaCompleted.size +
       state.perisaiUnlocked.size +
       (state.videoExplored ? 1 : 0) +
@@ -94,6 +104,9 @@
     if (progressEls.percentText) progressEls.percentText.textContent = `${pct}%`;
     if (progressEls.ringFill) progressEls.ringFill.style.strokeDashoffset = String(offset);
 
+    if (progressEls.moralCount) {
+      progressEls.moralCount.textContent = `${state.moralTouched.size}/${DATA.moralCompass.tensions.length}`;
+    }
     if (progressEls.dilemaCount) {
       progressEls.dilemaCount.textContent = `${state.dilemaCompleted.size}/${DATA.dilemmaScenarios.length}`;
     }
@@ -118,6 +131,7 @@
       if (li) li.classList.toggle("completed", isDone);
     };
 
+    markItem("moral", state.moralTouched.size === DATA.moralCompass.tensions.length);
     markItem("dilema", state.dilemaCompleted.size === DATA.dilemmaScenarios.length);
     markItem("perisai", state.perisaiUnlocked.size === 5);
     markItem("video", state.videoExplored);
@@ -156,6 +170,48 @@
         togglePopover(false);
         pillBtn.focus();
       }
+    });
+  }
+
+  /* ========================================================================
+     1B. PENGATURAN MODE TERANG & MODE GELAP
+     ======================================================================== */
+  function initThemeToggle() {
+    const btn = document.getElementById("themeToggleBtn");
+    const label = document.getElementById("themeToggleLabel");
+    if (!btn) return;
+
+    const iconMoon = btn.querySelector(".icon-moon");
+    const iconSun = btn.querySelector(".icon-sun");
+
+    const applyTheme = (theme) => {
+      const isDark = theme === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.setAttribute("aria-label", isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap");
+      btn.setAttribute("title", isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
+      if (iconMoon) iconMoon.hidden = isDark;
+      if (iconSun) iconSun.hidden = !isDark;
+      if (label) label.textContent = isDark ? "Terang" : "Gelap";
+    };
+
+    let initialTheme = document.documentElement.getAttribute("data-theme");
+    if (!initialTheme) {
+      try {
+        initialTheme = localStorage.getItem("pancasila-theme") || "light";
+      } catch (e) {
+        initialTheme = "light";
+      }
+    }
+    applyTheme(initialTheme);
+
+    btn.addEventListener("click", () => {
+      const isCurrentlyDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const nextTheme = isCurrentlyDark ? "light" : "dark";
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem("pancasila-theme", nextTheme);
+      } catch (e) {}
     });
   }
 
@@ -386,6 +442,144 @@
   }
 
   /* ========================================================================
+     3A. KOMPAS MORAL PANCASILA (KALIBRASI NURANI & TITIK BUTA)
+     ======================================================================== */
+  function initKompasMoral() {
+    const compass = DATA.moralCompass;
+    const listWrap = document.getElementById("moralTensionsList");
+    const needleGroup = document.getElementById("moralNeedleGroup");
+    const plotDot = document.getElementById("moralPlotDot");
+    const orientasiBadge = document.getElementById("moralOrientasiBadge");
+    const archTitle = document.getElementById("moralArchTitle");
+    const archStrength = document.getElementById("moralArchStrength");
+    const archBlindspot = document.getElementById("moralArchBlindspot");
+    const archBalancer = document.getElementById("moralArchBalancer");
+    const thinkerQuote = document.getElementById("moralThinkerQuote");
+    const resetBtn = document.getElementById("moralResetBtn");
+
+    if (!listWrap || !compass) return;
+
+    const updateCompass = () => {
+      // Hitung vektor X (Prinsip Kritis -1 <-> Harmoni Sosial +1)
+      // dan vektor Y (Aturan Baku -1 <-> Empati & Inklusi +1)
+      const v1 = (state.moralValues["t-ketuhanan"] - 3) / 2;
+      const v3 = (state.moralValues["t-persatuan"] - 3) / 2;
+      const v2 = (state.moralValues["t-kemanusiaan"] - 3) / 2;
+      const v4 = (state.moralValues["t-kerakyatan"] - 3) / 2;
+
+      const dx = (v1 + v3) / 2;
+      const dy = (v2 + v4) / 2;
+      const mag = Math.hypot(dx, dy);
+
+      // Pindahkan titik posisi di piringan (radius maks 105px dari 190,190)
+      const maxPlotR = 105;
+      const px = +(190 + dx * maxPlotR).toFixed(1);
+      const py = +(190 + dy * maxPlotR).toFixed(1);
+      if (plotDot) {
+        plotDot.setAttribute("cx", String(px));
+        plotDot.setAttribute("cy", String(py));
+      }
+
+      // Putar jarum kompas (0 deg = menunjuk ke atas/utara)
+      const angleDeg = mag < 0.08 ? 0 : Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 90);
+      if (needleGroup) {
+        needleGroup.setAttribute("transform", `rotate(${angleDeg} 190 190)`);
+      }
+
+      // Tentukan arketipe moral
+      let key = "balanced";
+      if (mag >= 0.2) {
+        if (dx <= 0 && dy <= 0) key = "topLeft";
+        else if (dx > 0 && dy <= 0) key = "topRight";
+        else if (dx <= 0 && dy > 0) key = "bottomLeft";
+        else key = "bottomRight";
+      }
+
+      const arch = compass.archetypes[key];
+      if (orientasiBadge) orientasiBadge.textContent = arch.orientasi;
+      if (archTitle) archTitle.textContent = arch.title;
+      if (archStrength) archStrength.textContent = arch.strength;
+      if (archBlindspot) archBlindspot.textContent = arch.blindSpot;
+      if (archBalancer) archBalancer.textContent = arch.balancer;
+      if (thinkerQuote) thinkerQuote.textContent = arch.thinkerQuote;
+    };
+
+    const renderTensions = () => {
+      listWrap.innerHTML = "";
+      compass.tensions.forEach((t) => {
+        const currentVal = state.moralValues[t.id];
+        const card = document.createElement("div");
+        card.className = "tension-card";
+
+        const kicker = document.createElement("span");
+        kicker.className = "tension-kicker";
+        kicker.textContent = t.silaLabel;
+
+        const q = document.createElement("p");
+        q.className = "tension-question";
+        q.textContent = t.question;
+
+        const poles = document.createElement("div");
+        poles.className = "tension-poles";
+        poles.innerHTML = `<span>1: ${t.leftPole}</span><span>5: ${t.rightPole}</span>`;
+
+        const scaleRow = document.createElement("div");
+        scaleRow.className = "tension-scale-row";
+        scaleRow.setAttribute("role", "radiogroup");
+        scaleRow.setAttribute("aria-label", t.silaLabel);
+
+        const currentLabel = document.createElement("p");
+        currentLabel.className = "tension-current-label";
+        currentLabel.textContent = `Posisi saat ini: ${currentVal} — ${t.scaleLabels[currentVal - 1]}`;
+
+        for (let val = 1; val <= 5; val++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `tension-step-btn${currentVal === val ? " active" : ""}`;
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", String(currentVal === val));
+          btn.setAttribute("aria-label", `${val} (${t.scaleLabels[val - 1]})`);
+          btn.textContent = String(val);
+
+          btn.addEventListener("click", () => {
+            state.moralValues[t.id] = val;
+            state.moralTouched.add(t.id);
+            updateExplorationProgress();
+
+            scaleRow.querySelectorAll(".tension-step-btn").forEach((b, idx) => {
+              const active = idx + 1 === val;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-checked", String(active));
+            });
+            currentLabel.textContent = `Posisi saat ini: ${val} — ${t.scaleLabels[val - 1]}`;
+            updateCompass();
+          });
+
+          scaleRow.appendChild(btn);
+        }
+
+        card.appendChild(kicker);
+        card.appendChild(q);
+        card.appendChild(poles);
+        card.appendChild(scaleRow);
+        card.appendChild(currentLabel);
+        listWrap.appendChild(card);
+      });
+    };
+
+    resetBtn?.addEventListener("click", () => {
+      Object.keys(state.moralValues).forEach((k) => {
+        state.moralValues[k] = 3;
+      });
+      renderTensions();
+      updateCompass();
+    });
+
+    renderTensions();
+    updateCompass();
+  }
+
+  /* ========================================================================
      3B. KOMPAS DILEMA NUSANTARA (RADAR 5 SILA)
      ======================================================================== */
   function initKompasDilema() {
@@ -404,6 +598,8 @@
     const choicesWrap = document.getElementById("dilemmaChoices");
     const impactBox = document.getElementById("dilemmaImpact");
     const impactText = document.getElementById("dilemmaImpactText");
+    const impactRipple = document.getElementById("dilemmaImpactRipple");
+    const impactReflection = document.getElementById("dilemmaImpactReflection");
     const resetBtn = document.getElementById("dilemmaResetBtn");
     const nextBtn = document.getElementById("dilemmaNextBtn");
     const profileTitle = document.getElementById("dilemmaProfileTitle");
@@ -547,6 +743,8 @@
           if (impactBox && impactText) {
             impactBox.hidden = false;
             impactText.textContent = choice.impact;
+            if (impactRipple) impactRipple.textContent = choice.hiddenRipple || "";
+            if (impactReflection) impactReflection.textContent = choice.reflection || "";
           }
           if (nextBtn) nextBtn.disabled = false;
         });
@@ -1757,9 +1955,11 @@
      INISIALISASI
      ======================================================================== */
   document.addEventListener("DOMContentLoaded", () => {
+    initThemeToggle();
     initNavigation();
     initProgressPopover();
     initVideoPlayer();
+    initKompasMoral();
     initKompasDilema();
     initJejaringSila();
     initPerisaiBuilder();
