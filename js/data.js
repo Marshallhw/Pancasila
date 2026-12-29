@@ -5,6 +5,32 @@
  */
 
 window.PANCASILA_DATA = {
+  simulasiBhinneka: {
+    presets: [
+      {
+        id: "preset-bias-kecil",
+        label: "1. Bias Kecil (50%)",
+        threshold: 50,
+        sharedSpace: false,
+        insight: "Setiap warga sebenarnya tidak membenci kelompok lain; mereka hanya ingin minimal 50% tetangganya sekelompok. Jalankan simulasi dan lihat bagaimana preferensi kecil ini tanpa sadar membelah kampung!"
+      },
+      {
+        id: "preset-ekstrem",
+        label: "2. Kelompok Tertutup (75%)",
+        threshold: 75,
+        sharedSpace: false,
+        insight: "Ketika warga hanya nyaman jika mayoritas mutlak lingkungannya sama, kampung cepat terpolarisasi menjadi blok-blok terpisah dan warga yang tersisa terus berpindah."
+      },
+      {
+        id: "preset-bhinneka",
+        label: "3. Ruang Bersama Bhinneka",
+        threshold: 30,
+        sharedSpace: true,
+        insight: "Dengan keterbukaan bertetangga (ambang 30%) dan hadirnya Ruang Musyawarah & Gotong Royong (Sila 3 & 4), warga tetap nyaman hidup berdampingan tanpa membentuk sekat eksklusif."
+      }
+    ]
+  },
+
   moralCompass: {
     tensions: [
       {

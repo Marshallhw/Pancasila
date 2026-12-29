@@ -592,18 +592,24 @@ a {
 
 /* Pemutar Pengantar Visual */
 .video-frame {
-  position: relative;
-  aspect-ratio: 16 / 9;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg-paper-alt);
   border: 1.5px solid var(--hairline-strong);
 }
 
+.video-viewport {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-paper);
+}
+
 .intro-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  cursor: pointer;
 }
 
 .video-badge {
@@ -653,26 +659,21 @@ a {
 
 .video-frame.is-playing .video-center-play,
 .video-frame.has-started .video-center-play {
-  opacity: 0;
-  pointer-events: none;
+  display: none;
 }
 
+.video-frame.is-playing .video-badge,
 .video-frame.has-started .video-badge {
   display: none;
 }
 
 .video-controls {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 4;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  background: var(--text-ink);
-  color: var(--bg-paper);
+  background: #2B2622;
+  color: #FAF6EF;
 }
 
 .vc-btn {
@@ -681,10 +682,14 @@ a {
   border-radius: var(--radius-sm);
   border: 1px solid rgba(250, 246, 239, 0.22);
   background: transparent;
-  color: var(--bg-paper);
+  color: #FAF6EF;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+.vc-btn [hidden] {
+  display: none !important;
 }
 
 .vc-btn:hover {
@@ -707,7 +712,7 @@ a {
 
 .vc-time {
   font-size: 1rem;
-  color: var(--bg-paper);
+  color: #FAF6EF;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -719,14 +724,14 @@ a {
   background: var(--bg-paper);
   display: grid;
   place-items: center;
-  padding: 20px 20px 66px;
+  padding: 24px;
   text-align: center;
 }
 
 @media (max-width: 480px) {
-  .video-frame {
+  .video-viewport {
     aspect-ratio: auto;
-    min-height: 240px;
+    min-height: 220px;
   }
 }
 
@@ -1064,7 +1069,269 @@ a {
 }
 
 /* ==========================================================================
-   03 · UJI DILEMA 3 BABAK & RADAR 5 SILA
+   03 · SIMULASI KAMPUNG BHINNEKA (EXPLORABLE EXPLANATION)
+   ========================================================================== */
+
+.sim-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.sim-preset-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--hairline-strong);
+  background: var(--bg-surface);
+  color: var(--text-ink);
+  font-weight: 600;
+}
+
+.sim-preset-btn.active {
+  background: var(--text-ink);
+  color: var(--bg-paper);
+  border-color: var(--text-ink);
+}
+
+.sim-layout {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+}
+
+.sim-board-card,
+.sim-controls-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  padding: 22px;
+}
+
+.sim-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sim-board-head span {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.sim-board-head strong {
+  color: var(--accent-red);
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  max-width: 340px;
+  margin-inline: auto;
+}
+
+.sim-cell {
+  aspect-ratio: 1 / 1;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--hairline);
+  background: var(--bg-paper);
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.sim-cell.is-unhappy {
+  border: 2px dashed var(--accent-red);
+  background: rgba(179, 38, 30, 0.08);
+}
+
+.sim-cell.is-selected {
+  border: 2.5px solid var(--accent-gold);
+  background: rgba(217, 154, 43, 0.16);
+}
+
+.sim-cell.is-empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.sim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.sim-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.sim-shape {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+}
+
+.shape-circle {
+  border-radius: 50%;
+  background: var(--accent-red);
+}
+
+.shape-square {
+  border-radius: 3px;
+  background: var(--accent-green);
+}
+
+.shape-triangle {
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 15px solid var(--accent-gold);
+}
+
+.shape-empty {
+  border: 1.5px dashed var(--hairline-strong);
+  border-radius: 3px;
+}
+
+.sim-hint {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.sim-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sim-metric {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  border: 1px solid var(--hairline);
+}
+
+.sim-metric span {
+  display: block;
+  color: var(--text-muted);
+}
+
+.sim-metric strong {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--accent-green);
+}
+
+.sim-control-block {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  border: 1px solid var(--hairline);
+  margin-bottom: 14px;
+}
+
+.sim-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sim-label-row label {
+  font-weight: 700;
+}
+
+.sim-range {
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--accent-red);
+  cursor: pointer;
+}
+
+.sim-control-desc {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+}
+
+.sim-shared-toggle {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--hairline-strong);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.sim-shared-toggle[aria-pressed="true"] {
+  border-color: var(--accent-green);
+}
+
+.sim-shared-pill {
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper-alt);
+  color: var(--text-ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sim-shared-toggle[aria-pressed="true"] .sim-shared-pill {
+  background: var(--accent-green);
+  color: var(--bg-paper);
+}
+
+.sim-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sim-insight-box {
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  border-left: 4px solid var(--accent-gold);
+}
+
+.sim-insight-box strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.sim-insight-box p {
+  margin: 0;
+}
+
+/* ==========================================================================
+   04 · UJI DILEMA 3 BABAK & RADAR 5 SILA
    ========================================================================== */
 
 .dilemma-tabs {
@@ -3063,6 +3330,11 @@ a {
 
   .moral-layout {
     grid-template-columns: 0.94fr 1.06fr;
+    gap: 32px;
+  }
+
+  .sim-layout {
+    grid-template-columns: 0.9fr 1.1fr;
     gap: 32px;
   }
 

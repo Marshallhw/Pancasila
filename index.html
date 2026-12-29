@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261229d" />
   <script>
     (function () {
       try {
@@ -49,12 +49,13 @@
 
       <nav class="main-nav" aria-label="Navigasi utama">
         <a href="#pengantar" class="nav-link active" data-section="pengantar">Pengantar</a>
-        <a href="#kompas-moral" class="nav-link" data-section="kompas-moral">Kompas Moral</a>
-        <a href="#kompas-dilema" class="nav-link" data-section="kompas-dilema">Uji Dilema</a>
+        <a href="#kompas-moral" class="nav-link" data-section="kompas-moral">Kompas</a>
+        <a href="#simulasi-bhinneka" class="nav-link" data-section="simulasi-bhinneka">Simulasi</a>
+        <a href="#kompas-dilema" class="nav-link" data-section="kompas-dilema">Dilema</a>
         <a href="#jejaring-sila" class="nav-link" data-section="jejaring-sila">Jejaring</a>
         <a href="#bangun-perisai" class="nav-link" data-section="bangun-perisai">Perisai</a>
         <a href="#garuda" class="nav-link" data-section="garuda">Garuda</a>
-        <a href="#lima-sila" class="nav-link" data-section="lima-sila">Lima Sila</a>
+        <a href="#lima-sila" class="nav-link" data-section="lima-sila">Sila</a>
         <a href="#sejarah" class="nav-link" data-section="sejarah">Sejarah</a>
         <a href="#kuis" class="nav-link" data-section="kuis">Kuis</a>
       </nav>
@@ -110,6 +111,7 @@
       <p class="popover-sub">Selesaikan simulasi dan eksplorasi materi di bawah ini.</p>
       <ul class="checklist" id="progressChecklist">
         <li data-track="moral"><span class="check-dot" aria-hidden="true"></span>Kalibrasi Kompas Moral (<span id="trackMoralCount">0/4</span>)</li>
+        <li data-track="simulasi"><span class="check-dot" aria-hidden="true"></span>Eksperimen Kampung Bhinneka (<span id="trackSimulasiCount">1/3</span>)</li>
         <li data-track="dilema"><span class="check-dot" aria-hidden="true"></span>Uji Dilema 3 Babak (<span id="trackDilemaCount">0/3</span>)</li>
         <li data-track="jejaring"><span class="check-dot" aria-hidden="true"></span>Jejaring Keseimbangan Sila (<span id="trackJejaringCount">1/3</span>)</li>
         <li data-track="perisai"><span class="check-dot" aria-hidden="true"></span>Bangun Perisai Pancasila (<span id="trackPerisaiCount">0/5</span>)</li>
@@ -126,13 +128,14 @@
     <nav aria-label="Navigasi seluler">
       <a href="#pengantar" class="drawer-link" data-section="pengantar">01 · Pengantar Visual</a>
       <a href="#kompas-moral" class="drawer-link" data-section="kompas-moral">02 · Kompas Moral Pancasila</a>
-      <a href="#kompas-dilema" class="drawer-link" data-section="kompas-dilema">03 · Uji Dilema 3 Babak</a>
-      <a href="#jejaring-sila" class="drawer-link" data-section="jejaring-sila">04 · Jejaring Keseimbangan Sila</a>
-      <a href="#bangun-perisai" class="drawer-link" data-section="bangun-perisai">05 · Bangun Perisai Pancasila</a>
-      <a href="#garuda" class="drawer-link" data-section="garuda">06 · Lambang Garuda Pancasila</a>
-      <a href="#lima-sila" class="drawer-link" data-section="lima-sila">07 · Makna Lima Sila</a>
-      <a href="#sejarah" class="drawer-link" data-section="sejarah">08 · Linimasa Sejarah 1945</a>
-      <a href="#kuis" class="drawer-link" data-section="kuis">09 · Kuis Pemahaman</a>
+      <a href="#simulasi-bhinneka" class="drawer-link" data-section="simulasi-bhinneka">03 · Simulasi Kampung Bhinneka</a>
+      <a href="#kompas-dilema" class="drawer-link" data-section="kompas-dilema">04 · Uji Dilema 3 Babak</a>
+      <a href="#jejaring-sila" class="drawer-link" data-section="jejaring-sila">05 · Jejaring Keseimbangan Sila</a>
+      <a href="#bangun-perisai" class="drawer-link" data-section="bangun-perisai">06 · Bangun Perisai Pancasila</a>
+      <a href="#garuda" class="drawer-link" data-section="garuda">07 · Lambang Garuda Pancasila</a>
+      <a href="#lima-sila" class="drawer-link" data-section="lima-sila">08 · Makna Lima Sila</a>
+      <a href="#sejarah" class="drawer-link" data-section="sejarah">09 · Linimasa Sejarah 1945</a>
+      <a href="#kuis" class="drawer-link" data-section="kuis">10 · Kuis Pemahaman</a>
     </nav>
   </div>
 
@@ -177,45 +180,47 @@
 
         <div class="hero-media reveal">
           <div class="video-frame" id="videoFrame">
-            <div class="video-badge">
-              <span class="badge-bar" aria-hidden="true"></span>
-              Pengantar · 0:24
-            </div>
-
-            <video
-              id="introVideo"
-              class="intro-video"
-              poster="assets/video-poster.jpg"
-              playsinline
-              muted
-              preload="metadata"
-              aria-label="Video animasi pengenalan Pancasila dengan musik latar tenang"
-            >
-              <source src="assets/pancasila-intro.mp4" type="video/mp4" />
-              Browser Anda tidak mendukung pemutar video HTML5.
-            </video>
-
-            <div class="storyboard-stage" id="storyboardStage" hidden aria-live="polite">
-              <div class="storyboard-slide" id="storyboardSlide">
-                <span class="sb-step" id="sbStep">Bab 1 / 4</span>
-                <h2 class="sb-title" id="sbTitle">PANCASILA</h2>
-                <p class="sb-desc" id="sbDesc">Lima Sila dalam Kehidupan Sehari-hari</p>
+            <div class="video-viewport">
+              <div class="video-badge">
+                <span class="badge-bar" aria-hidden="true"></span>
+                Pengantar · 0:24
               </div>
-            </div>
 
-            <div class="video-fallback" id="videoFallback" hidden>
-              <div class="fallback-inner">
-                <h2>Ringkasan Pengantar Pancasila</h2>
-                <p>Pancasila terdiri atas lima sila yang saling berkaitan: Ketuhanan, Kemanusiaan, Persatuan, Kerakyatan, dan Keadilan Sosial.</p>
-                <button type="button" class="btn btn-secondary" id="retryVideoBtn">Muat Ulang Tampilan</button>
+              <video
+                id="introVideo"
+                class="intro-video"
+                poster="assets/video-poster.jpg?v=20261229d"
+                playsinline
+                muted
+                preload="metadata"
+                aria-label="Video animasi pengenalan Pancasila dengan musik latar tenang"
+              >
+                <source src="assets/pancasila-intro.mp4?v=20261229d" type="video/mp4" />
+                Browser Anda tidak mendukung pemutar video HTML5.
+              </video>
+
+              <div class="storyboard-stage" id="storyboardStage" hidden aria-live="polite">
+                <div class="storyboard-slide" id="storyboardSlide">
+                  <span class="sb-step" id="sbStep">Bab 01 · Pengantar</span>
+                  <h2 class="sb-title" id="sbTitle">PANCASILA</h2>
+                  <p class="sb-desc" id="sbDesc">Memahami Pancasila Lewat Keputusan Nyata</p>
+                </div>
               </div>
-            </div>
 
-            <button type="button" class="video-center-play" id="videoCenterPlay" aria-label="Putar pengantar visual Pancasila">
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
-                <polygon points="7,5 19,12 7,19" />
-              </svg>
-            </button>
+              <div class="video-fallback" id="videoFallback" hidden>
+                <div class="fallback-inner">
+                  <h2>Ringkasan Pengantar Pancasila</h2>
+                  <p>Pancasila terdiri atas lima sila yang saling berkaitan: Ketuhanan, Kemanusiaan, Persatuan, Kerakyatan, dan Keadilan Sosial.</p>
+                  <button type="button" class="btn btn-secondary" id="retryVideoBtn">Muat Ulang Tampilan</button>
+                </div>
+              </div>
+
+              <button type="button" class="video-center-play" id="videoCenterPlay" aria-label="Putar pengantar visual Pancasila">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+                  <polygon points="7,5 19,12 7,19" />
+                </svg>
+              </button>
+            </div>
 
             <div class="video-controls" id="videoControls">
               <button type="button" class="vc-btn" id="vcPlayBtn" aria-label="Putar pengantar">
@@ -281,11 +286,11 @@
 
           <div class="video-transcript" id="videoTranscript" hidden>
             <p><strong>00:00–00:04 · Bab 01</strong> — Pengantar: Memahami Pancasila lewat keputusan nyata, bukan sekadar hafalan.</p>
-            <p><strong>00:04–00:08 · Bab 02</strong> — Kompas Moral Pancasila: Kalibrasi nurani, prinsip kritis vs harmoni, dan titik buta etika.</p>
-            <p><strong>00:08–00:12 · Bab 03–04</strong> — Uji Dilema 3 Babak &amp; Jejaring Sila: Amati radar 5 sila dan dampak jika satu sila diabaikan.</p>
-            <p><strong>00:12–00:16 · Bab 05–06</strong> — Bangun Perisai &amp; Garuda: Rakit lima lambang resmi dan buat Kartu Janji Pancasilaku.</p>
-            <p><strong>00:16–00:20 · Bab 07–08</strong> — Makna Lima Sila &amp; Jejak 1945: Penerapan sehari-hari hingga sejarah BPUPKI–PPKI.</p>
-            <p><strong>00:20–00:24 · Bab 09</strong> — Kuis Refleksi Pancasila: Uji pemahamanmu sekarang.</p>
+            <p><strong>00:04–00:08 · Bab 02–03</strong> — Kompas Moral &amp; Simulasi Kampung Bhinneka: Kenali titik buta etika dan lihat bagaimana bias kecil membelah kampung tanpa gotong royong.</p>
+            <p><strong>00:08–00:12 · Bab 04–05</strong> — Uji Dilema 3 Babak &amp; Jejaring Sila: Amati radar 5 sila dan dampak jika satu sila diabaikan.</p>
+            <p><strong>00:12–00:16 · Bab 06–07</strong> — Bangun Perisai &amp; Garuda: Rakit lima lambang resmi dan buat Kartu Janji Pancasilaku.</p>
+            <p><strong>00:16–00:20 · Bab 08–09</strong> — Makna Lima Sila &amp; Jejak 1945: Penerapan sehari-hari hingga sejarah BPUPKI–PPKI.</p>
+            <p><strong>00:20–00:24 · Bab 10</strong> — Kuis Refleksi Pancasila: Uji pemahamanmu sekarang.</p>
           </div>
         </div>
       </div>
@@ -386,12 +391,98 @@
     </section>
 
     <!-- =========================================================
-         03 · KONSEP BARU: UJI DILEMA 3 BABAK & RADAR 5 SILA
+         03 · KONSEP BARU (EXPLORABLE EXPLANATION): SIMULASI KAMPUNG BHINNEKA
          ========================================================= -->
-    <section id="kompas-dilema" class="section">
+    <section id="simulasi-bhinneka" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">03 · Uji Dilema · Efek Riak 3 Lapis</div>
+          <div class="section-index">03 · Konsep Baru · Simulasi Sistem Sosial</div>
+          <h2 class="section-title">Laboratorium <em>Kampung Bhinneka</em></h2>
+          <p class="section-subtitle">
+            Terinspirasi oleh simulasi sistem sosial interaktif: setiap warga di bawah ini tidak membenci tetangganya — mereka hanya punya preferensi ringan untuk tinggal dekat kelompok yang sama. Uji apa yang terjadi jika tidak ada ruang gotong royong aktif!
+          </p>
+        </div>
+
+        <div class="sim-presets" id="simPresets" role="tablist" aria-label="Pilih skenario eksperimen kampung"></div>
+
+        <div class="sim-layout">
+          <!-- Kolom Kiri: Papan Kampung 6x6 -->
+          <div class="sim-board-card reveal">
+            <div class="sim-board-head">
+              <span>Peta Tetangga (36 Petak)</span>
+              <strong id="simStepBadge">Langkah 0 · Kampung Awal</strong>
+            </div>
+
+            <div class="sim-grid" id="simGrid" role="grid" aria-label="Peta tetangga Kampung Bhinneka 6 kali 6"></div>
+
+            <div class="sim-legend" aria-label="Keterangan simbol warga">
+              <span class="sim-leg-item"><i class="sim-shape shape-circle" aria-hidden="true"></i> Warga A</span>
+              <span class="sim-leg-item"><i class="sim-shape shape-square" aria-hidden="true"></i> Warga B</span>
+              <span class="sim-leg-item"><i class="sim-shape shape-triangle" aria-hidden="true"></i> Warga C</span>
+              <span class="sim-leg-item"><i class="sim-shape shape-empty" aria-hidden="true"></i> Lahan Kosong</span>
+            </div>
+
+            <p class="sim-hint" id="simTapHint">
+              Tips: Kamu juga bisa mengetuk warga yang gelisah (bertanda garis putus-putus merah), lalu ketuk Lahan Kosong untuk memindahkannya secara manual.
+            </p>
+          </div>
+
+          <!-- Kolom Kanan: Kontrol Eksperimen & Indikator Langsung -->
+          <div class="sim-controls-card reveal" aria-live="polite">
+            <div class="sim-metrics-grid">
+              <div class="sim-metric">
+                <span>Pembauran Tetangga</span>
+                <strong id="simMixingPct">0%</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Warga Nyaman</span>
+                <strong id="simHappyCount">0 / 28</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Kepercayaan Sosial</span>
+                <strong id="simTrustPct">0%</strong>
+              </div>
+            </div>
+
+            <div class="sim-control-block">
+              <div class="sim-label-row">
+                <label for="simThresholdRange">Preferensi Kesamaan Tetangga</label>
+                <strong id="simThresholdVal">50%</strong>
+              </div>
+              <input type="range" id="simThresholdRange" class="sim-range" min="20" max="80" step="5" value="50" />
+              <p class="sim-control-desc">Warga mulai merasa gelisah dan pindah jika tetangga sekelompoknya kurang dari persentase ini.</p>
+            </div>
+
+            <div class="sim-control-block">
+              <button type="button" class="sim-shared-toggle" id="simSharedToggleBtn" aria-pressed="false">
+                <span>Aktifkan Ruang Musyawarah &amp; Sapa Tetangga (Sila 2–4)</span>
+                <span class="sim-shared-pill" id="simSharedPill">Nonaktif</span>
+              </button>
+              <p class="sim-control-desc">Saat aktif, ruang interaksi lintas kelompok menurunkan rasa canggung bertetangga hingga 25%.</p>
+            </div>
+
+            <div class="sim-action-buttons">
+              <button type="button" class="btn btn-primary" id="simStepBtn">Jalankan 1 Langkah</button>
+              <button type="button" class="btn btn-secondary" id="simAutoBtn" aria-pressed="false">Jalankan Otomatis</button>
+              <button type="button" class="btn btn-outline" id="simResetBtn">Acak Kampung Baru</button>
+            </div>
+
+            <div class="sim-insight-box" id="simInsightBox">
+              <strong>Pengamatan Sistem:</strong>
+              <p id="simInsightText"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         04 · KONSEP BARU: UJI DILEMA 3 BABAK & RADAR 5 SILA
+         ========================================================= -->
+    <section id="kompas-dilema" class="section section-alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-index">04 · Uji Dilema · Efek Riak 3 Lapis</div>
           <h2 class="section-title">Uji Kompasmu di <em>Dilema Nyata</em></h2>
           <p class="section-subtitle">
             Ambil peran dalam simulasi tiga babak, lihat pergeseran <strong>Radar Lima Sila</strong>, dan bongkar dampak seketika hingga efek jangka panjang yang sering tersembunyi.
@@ -507,12 +598,12 @@
     </section>
 
     <!-- =========================================================
-         04 · KONSEP BARU: JEJARING KESEIMBANGAN LIMA SILA
+         05 · KONSEP BARU: JEJARING KESEIMBANGAN LIMA SILA
          ========================================================= -->
-    <section id="jejaring-sila" class="section section-alt">
+    <section id="jejaring-sila" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">04 · Simulasi Keterkaitan</div>
+          <div class="section-index">05 · Simulasi Keterkaitan</div>
           <h2 class="section-title">Bagaimana Jika <em>Satu Sila Diabaikan?</em></h2>
           <p class="section-subtitle">
             Kelima sila bekerja sebagai satu kesatuan yang saling menopang. Pilih satu peristiwa nyata, lalu coba matikan salah satu sila untuk melihat bagaimana keseimbangan sosialnya ikut retak.
@@ -598,12 +689,12 @@
     </section>
 
     <!-- =========================================================
-         05 · KONSEP LAMA (DARI PANCASILA-MAIN): BANGUN PERISAI PANCASILA
+         06 · KONSEP LAMA (DARI PANCASILA-MAIN): BANGUN PERISAI PANCASILA
          ========================================================= -->
-    <section id="bangun-perisai" class="section">
+    <section id="bangun-perisai" class="section section-alt">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">05 · Merakit Lambang</div>
+          <div class="section-index">06 · Merakit Lambang</div>
           <h2 class="section-title">Bangun <em>Perisai Pancasila</em></h2>
           <p class="section-subtitle">
             Perisai ini masih berupa garis luar yang kosong. Selesaikan lima tantangan sikap di sebelah kanan agar tiap lambang muncul di posisi resminya pada perisai.
@@ -764,12 +855,12 @@
     </section>
 
     <!-- =========================================================
-         06 · ANATOMI GARUDA PANCASILA (DARI PANCASILA-MAIN)
+         07 · ANATOMI GARUDA PANCASILA (DARI PANCASILA-MAIN)
          ========================================================= -->
-    <section id="garuda" class="section section-alt">
+    <section id="garuda" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">06 · Lambang Negara</div>
+          <div class="section-index">07 · Lambang Negara</div>
           <h2 class="section-title">Bedah Simbol <em>Garuda Pancasila</em></h2>
           <p class="section-subtitle">
             Setiap helai bulu, perisai, dan pita pada lambang negara menyimpan catatan sejarah kemerdekaan. Ketuk nomor pada gambar atau pilih bagian di bawahnya.
@@ -861,12 +952,12 @@
     </section>
 
     <!-- =========================================================
-         07 · EKSPLORASI LIMA SILA
+         08 · EKSPLORASI LIMA SILA
          ========================================================= -->
-    <section id="lima-sila" class="section">
+    <section id="lima-sila" class="section section-alt">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">07 · Makna &amp; Nilai</div>
+          <div class="section-index">08 · Makna &amp; Nilai</div>
           <h2 class="section-title">Mengenal <em>Lima Sila</em> Lebih Dekat</h2>
           <p class="section-subtitle">
             Pilih setiap sila untuk membaca arti lambang, nilai utamanya, serta contoh penerapannya di keluarga, sekolah, dan masyarakat.
@@ -924,12 +1015,12 @@
     </section>
 
     <!-- =========================================================
-         08 · LINIMASA SEJARAH LAHIRNYA PANCASILA
+         09 · LINIMASA SEJARAH LAHIRNYA PANCASILA
          ========================================================= -->
-    <section id="sejarah" class="section section-alt">
+    <section id="sejarah" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">08 · Jejak 1945</div>
+          <div class="section-index">09 · Jejak 1945</div>
           <h2 class="section-title">Linimasa <em>Lahirnya Pancasila</em></h2>
           <p class="section-subtitle">
             Pancasila dirumuskan melalui diskusi panjang dan kompromi para pendiri bangsa sejak sidang BPUPKI hingga disahkan oleh PPKI.
@@ -962,12 +1053,12 @@
     </section>
 
     <!-- =========================================================
-         09 · KUIS PEMAHAMAN
+         10 · KUIS PEMAHAMAN
          ========================================================= -->
-    <section id="kuis" class="section">
+    <section id="kuis" class="section section-alt">
       <div class="container">
         <div class="section-header reveal">
-          <div class="section-index">09 · Uji Pemahaman</div>
+          <div class="section-index">10 · Uji Pemahaman</div>
           <h2 class="section-title">Kuis <em>Refleksi Pancasila</em></h2>
           <p class="section-subtitle">
             Jawab enam pertanyaan singkat berikut untuk melihat pemahamanmu tentang simbol, sejarah, dan penerapan nilai Pancasila.
@@ -1020,6 +1111,7 @@
       <div class="footer-links">
         <a href="#pengantar">Pengantar</a>
         <a href="#kompas-moral">Kompas Moral</a>
+        <a href="#simulasi-bhinneka">Simulasi Bhinneka</a>
         <a href="#kompas-dilema">Uji Dilema</a>
         <a href="#jejaring-sila">Jejaring Sila</a>
         <a href="#bangun-perisai">Bangun Perisai</a>
@@ -1056,7 +1148,7 @@
     </div>
   </footer>
 
-  <script src="js/data.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/data.js?v=20261229d" defer></script>
+  <script src="js/main.js?v=20261229d" defer></script>
 </body>
 </html>

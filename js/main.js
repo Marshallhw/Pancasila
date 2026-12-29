@@ -23,6 +23,7 @@
       "t-kerakyatan": 3
     },
     moralTouched: new Set(),
+    simPresetsTried: new Set(["preset-bias-kecil"]),
     dilemaCompleted: new Set(),
     activeDilemaIdx: 0,
     dilemaStageIdx: 0,
@@ -66,6 +67,7 @@
     ringFill: document.getElementById("progressRingFill"),
     checklist: document.getElementById("progressChecklist"),
     moralCount: document.getElementById("trackMoralCount"),
+    simulasiCount: document.getElementById("trackSimulasiCount"),
     dilemaCount: document.getElementById("trackDilemaCount"),
     perisaiCount: document.getElementById("trackPerisaiCount"),
     garudaCount: document.getElementById("trackGarudaCount"),
@@ -77,6 +79,7 @@
   function updateExplorationProgress() {
     const totalUnits =
       DATA.moralCompass.tensions.length +
+      DATA.simulasiBhinneka.presets.length +
       DATA.dilemmaScenarios.length +
       DATA.perisaiChallenges.challenges.length +
       1 +
@@ -88,6 +91,7 @@
 
     const doneUnits =
       state.moralTouched.size +
+      state.simPresetsTried.size +
       state.dilemaCompleted.size +
       state.perisaiUnlocked.size +
       (state.videoExplored ? 1 : 0) +
@@ -106,6 +110,9 @@
 
     if (progressEls.moralCount) {
       progressEls.moralCount.textContent = `${state.moralTouched.size}/${DATA.moralCompass.tensions.length}`;
+    }
+    if (progressEls.simulasiCount) {
+      progressEls.simulasiCount.textContent = `${state.simPresetsTried.size}/${DATA.simulasiBhinneka.presets.length}`;
     }
     if (progressEls.dilemaCount) {
       progressEls.dilemaCount.textContent = `${state.dilemaCompleted.size}/${DATA.dilemmaScenarios.length}`;
@@ -132,6 +139,7 @@
     };
 
     markItem("moral", state.moralTouched.size === DATA.moralCompass.tensions.length);
+    markItem("simulasi", state.simPresetsTried.size === DATA.simulasiBhinneka.presets.length);
     markItem("dilema", state.dilemaCompleted.size === DATA.dilemmaScenarios.length);
     markItem("perisai", state.perisaiUnlocked.size === 5);
     markItem("video", state.videoExplored);
@@ -428,7 +436,7 @@
         if (fallback) fallback.hidden = true;
       });
       video.addEventListener("timeupdate", () => {
-        const dur = video.duration || 16;
+        const dur = video.duration || 24;
         const pct = (video.currentTime / dur) * 100;
         if (scrubber) scrubber.value = String(pct);
         if (timeDisplay) timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(dur)}`;
@@ -442,13 +450,16 @@
     }
 
     scrubber?.addEventListener("input", () => {
+      frame.classList.add("has-started");
       if (!hasVideoSource) {
         if (sbStage) sbStage.hidden = false;
         renderStoryboardAt((Number(scrubber.value) / 100) * sbDuration);
         return;
       }
-      const dur = video.duration || 16;
-      video.currentTime = (Number(scrubber.value) / 100) * dur;
+      const dur = video.duration || 24;
+      const targetTime = (Number(scrubber.value) / 100) * dur;
+      video.currentTime = targetTime;
+      if (timeDisplay) timeDisplay.textContent = `${formatTime(targetTime)} / ${formatTime(dur)}`;
     });
 
     muteBtn?.addEventListener("click", () => {
@@ -620,7 +631,304 @@
   }
 
   /* ========================================================================
-     3B. KOMPAS DILEMA NUSANTARA (RADAR 5 SILA)
+     3B. SIMULASI KAMPUNG BHINNEKA (EXPLORABLE EXPLANATION)
+     ======================================================================== */
+  function initSimulasiBhinneka() {
+    const simData = DATA.simulasiBhinneka;
+    const presetsWrap = document.getElementById("simPresets");
+    const gridEl = document.getElementById("simGrid");
+    const stepBadge = document.getElementById("simStepBadge");
+    const mixingPctEl = document.getElementById("simMixingPct");
+    const happyCountEl = document.getElementById("simHappyCount");
+    const trustPctEl = document.getElementById("simTrustPct");
+    const thresholdRange = document.getElementById("simThresholdRange");
+    const thresholdVal = document.getElementById("simThresholdVal");
+    const sharedBtn = document.getElementById("simSharedToggleBtn");
+    const sharedPill = document.getElementById("simSharedPill");
+    const stepBtn = document.getElementById("simStepBtn");
+    const autoBtn = document.getElementById("simAutoBtn");
+    const resetBtn = document.getElementById("simResetBtn");
+    const insightText = document.getElementById("simInsightText");
+    const tapHint = document.getElementById("simTapHint");
+
+    if (!gridEl || !presetsWrap || !simData) return;
+
+    const SIZE = 6;
+    let board = [];
+    let threshold = 50;
+    let sharedSpace = false;
+    let stepCount = 0;
+    let selectedCellIdx = null;
+    let autoTimer = null;
+
+    const makeBoard = () => {
+      // 10 Warga A ("A"), 9 Warga B ("B"), 9 Warga C ("C"), 8 Kosong (null) = 36
+      const pool = [
+        ...Array(10).fill("A"),
+        ...Array(9).fill("B"),
+        ...Array(9).fill("C"),
+        ...Array(8).fill(null)
+      ];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      board = pool;
+      stepCount = 0;
+      selectedCellIdx = null;
+    };
+
+    const getNeighbors = (idx) => {
+      const r = Math.floor(idx / SIZE);
+      const c = idx % SIZE;
+      const list = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+            const nVal = board[nr * SIZE + nc];
+            if (nVal !== null) list.push(nVal);
+          }
+        }
+      }
+      return list;
+    };
+
+    const isCellHappy = (idx) => {
+      const val = board[idx];
+      if (!val) return true;
+      const neighbors = getNeighbors(idx);
+      if (neighbors.length === 0) return true;
+      const sameCount = neighbors.filter((n) => n === val).length;
+      const sameRatio = (sameCount / neighbors.length) * 100;
+      const effectiveThreshold = Math.max(0, threshold - (sharedSpace ? 25 : 0));
+      return sameRatio >= effectiveThreshold;
+    };
+
+    const computeMetrics = () => {
+      let citizens = 0;
+      let happy = 0;
+      let mixedPairs = 0;
+      let totalPairs = 0;
+
+      for (let i = 0; i < board.length; i++) {
+        if (!board[i]) continue;
+        citizens++;
+        if (isCellHappy(i)) happy++;
+        const neighbors = getNeighbors(i);
+        neighbors.forEach((n) => {
+          totalPairs++;
+          if (n !== board[i]) mixedPairs++;
+        });
+      }
+
+      const mixingPct = totalPairs > 0 ? Math.round((mixedPairs / totalPairs) * 100) : 0;
+      const happyRatio = citizens > 0 ? happy / citizens : 1;
+      const trustPct = Math.round((mixingPct * 0.5 + happyRatio * 100 * 0.5) + (sharedSpace ? 10 : 0));
+      return {
+        citizens,
+        happy,
+        unhappy: citizens - happy,
+        mixingPct,
+        trustPct: Math.min(100, trustPct)
+      };
+    };
+
+    const getShapeSvg = (type) => {
+      if (type === "A") {
+        return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#B3261E"/></svg>`;
+      }
+      if (type === "B") {
+        return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="#2F6B4F"/></svg>`;
+      }
+      if (type === "C") {
+        return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><polygon points="12,3 21,20 3,20" fill="#D99A2B"/></svg>`;
+      }
+      return "";
+    };
+
+    const render = (customInsight) => {
+      const m = computeMetrics();
+      if (stepBadge) stepBadge.textContent = `Langkah ${stepCount} · ${m.unhappy === 0 ? "Stabil" : `${m.unhappy} gelisah`}`;
+      if (mixingPctEl) mixingPctEl.textContent = `${m.mixingPct}%`;
+      if (happyCountEl) happyCountEl.textContent = `${m.happy} / ${m.citizens}`;
+      if (trustPctEl) trustPctEl.textContent = `${m.trustPct}%`;
+      if (thresholdVal) thresholdVal.textContent = `${threshold}%`;
+      if (thresholdRange) thresholdRange.value = String(threshold);
+      if (sharedBtn) sharedBtn.setAttribute("aria-pressed", String(sharedSpace));
+      if (sharedPill) sharedPill.textContent = sharedSpace ? "Aktif" : "Nonaktif";
+
+      if (insightText) {
+        if (customInsight) {
+          insightText.textContent = customInsight;
+        } else if (m.unhappy === 0 && m.mixingPct < 45) {
+          insightText.textContent =
+            "Semua warga kini tenang, tetapi kampung terpecah menjadi kantong-kantong terpisah (Pembauran hanya " +
+            m.mixingPct +
+            "%). Tanpa ruang bersama, preferensi kecil saja menghasilkan pemisahan!";
+        } else if (m.unhappy === 0 && m.mixingPct >= 55) {
+          insightText.textContent =
+            "Kampung stabil dan membaur (" +
+            m.mixingPct +
+            "% pembauran)! Warga dari beragam latar tinggal berdampingan dengan kepercayaan sosial tinggi (" +
+            m.trustPct +
+            "%).";
+        } else {
+          insightText.textContent =
+            `Masih ada ${m.unhappy} warga merasa kurang cocok di petaknya (garis putus merah). Jalankan langkah simulasi atau aktifkan Ruang Musyawarah untuk melihat perubahan.`;
+        }
+      }
+
+      gridEl.innerHTML = "";
+      board.forEach((val, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const happy = isCellHappy(idx);
+        btn.className = "sim-cell";
+        if (val === null) btn.classList.add("is-empty");
+        else if (!happy) btn.classList.add("is-unhappy");
+        if (selectedCellIdx === idx) btn.classList.add("is-selected");
+
+        btn.setAttribute(
+          "aria-label",
+          val === null
+            ? `Lahan kosong petak ${idx + 1}`
+            : `Warga ${val} di petak ${idx + 1}, ${happy ? "nyaman" : "gelisah"}`
+        );
+        btn.innerHTML = getShapeSvg(val);
+
+        btn.addEventListener("click", () => {
+          if (val !== null) {
+            selectedCellIdx = selectedCellIdx === idx ? null : idx;
+            if (tapHint) {
+              tapHint.textContent =
+                selectedCellIdx !== null
+                  ? `Warga ${val} dipilih. Sekarang ketuk salah satu Lahan Kosong untuk memindahkannya.`
+                  : "Tips: Kamu juga bisa mengetuk warga yang gelisah, lalu ketuk Lahan Kosong untuk memindahkannya.";
+            }
+            render();
+          } else if (selectedCellIdx !== null) {
+            board[idx] = board[selectedCellIdx];
+            board[selectedCellIdx] = null;
+            selectedCellIdx = null;
+            stepCount++;
+            if (tapHint) {
+              tapHint.textContent = "Warga berhasil dipindahkan! Amati perubahan pembauran dan kenyamanan tetangga.";
+            }
+            render();
+          }
+        });
+
+        gridEl.appendChild(btn);
+      });
+    };
+
+    const runOneStep = () => {
+      const unhappyIndices = [];
+      const emptyIndices = [];
+      for (let i = 0; i < board.length; i++) {
+        if (board[i] === null) emptyIndices.push(i);
+        else if (!isCellHappy(i)) unhappyIndices.push(i);
+      }
+
+      if (unhappyIndices.length === 0 || emptyIndices.length === 0) {
+        stopAuto();
+        render();
+        return false;
+      }
+
+      // Move up to 4 unhappy citizens per step to random empty spots
+      const moves = Math.min(4, unhappyIndices.length, emptyIndices.length);
+      for (let k = 0; k < moves; k++) {
+        const uPos = Math.floor(Math.random() * unhappyIndices.length);
+        const ePos = Math.floor(Math.random() * emptyIndices.length);
+        const fromIdx = unhappyIndices.splice(uPos, 1)[0];
+        const toIdx = emptyIndices.splice(ePos, 1)[0];
+        board[toIdx] = board[fromIdx];
+        board[fromIdx] = null;
+      }
+      stepCount++;
+      render();
+      return true;
+    };
+
+    const stopAuto = () => {
+      if (autoTimer) {
+        window.clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      if (autoBtn) {
+        autoBtn.textContent = "Jalankan Otomatis";
+        autoBtn.setAttribute("aria-pressed", "false");
+      }
+    };
+
+    // Preset buttons
+    simData.presets.forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `sim-preset-btn${idx === 0 ? " active" : ""}`;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(idx === 0));
+      btn.textContent = p.label;
+      btn.addEventListener("click", () => {
+        stopAuto();
+        presetsWrap.querySelectorAll(".sim-preset-btn").forEach((b, bIdx) => {
+          b.classList.toggle("active", bIdx === idx);
+          b.setAttribute("aria-selected", String(bIdx === idx));
+        });
+        threshold = p.threshold;
+        sharedSpace = p.sharedSpace;
+        state.simPresetsTried.add(p.id);
+        updateExplorationProgress();
+        makeBoard();
+        render(p.insight);
+      });
+      presetsWrap.appendChild(btn);
+    });
+
+    thresholdRange?.addEventListener("input", () => {
+      threshold = Number(thresholdRange.value);
+      render();
+    });
+
+    sharedBtn?.addEventListener("click", () => {
+      sharedSpace = !sharedSpace;
+      render();
+    });
+
+    stepBtn?.addEventListener("click", () => {
+      stopAuto();
+      runOneStep();
+    });
+
+    autoBtn?.addEventListener("click", () => {
+      if (autoTimer) {
+        stopAuto();
+      } else {
+        autoBtn.textContent = "Hentikan Simulasi";
+        autoBtn.setAttribute("aria-pressed", "true");
+        autoTimer = window.setInterval(() => {
+          const moved = runOneStep();
+          if (!moved || stepCount >= 25) stopAuto();
+        }, 420);
+      }
+    });
+
+    resetBtn?.addEventListener("click", () => {
+      stopAuto();
+      makeBoard();
+      render();
+    });
+
+    makeBoard();
+    render(simData.presets[0].insight);
+  }
+
+  /* ========================================================================
+     3C. KOMPAS DILEMA NUSANTARA (RADAR 5 SILA)
      ======================================================================== */
   function initKompasDilema() {
     const scenarios = DATA.dilemmaScenarios;
@@ -2000,6 +2308,7 @@
     initProgressPopover();
     initVideoPlayer();
     initKompasMoral();
+    initSimulasiBhinneka();
     initKompasDilema();
     initJejaringSila();
     initPerisaiBuilder();
